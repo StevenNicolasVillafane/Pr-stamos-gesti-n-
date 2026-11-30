@@ -79,7 +79,7 @@ route('POST', '/api/logout', async ({ env, request, user }) => {
 
 route('GET', '/api/me', async ({ db, user }) => {
   const tenant = user.tenant_id
-    ? await db.prepare('SELECT id, name, logo, currency, timezone FROM tenants WHERE id = ?').bind(user.tenant_id).first()
+    ? await db.prepare('SELECT id, name, logo, currency, timezone, default_interest_mode, default_interest_rate, default_late_rate, whatsapp_on_payment FROM tenants WHERE id = ?').bind(user.tenant_id).first()
     : null;
   return json({ user: { id: user.id, username: user.username, name: user.name, role: user.role }, tenant });
 }, { any: true });
@@ -153,8 +153,13 @@ route('PUT', '/api/tenant', async ({ db, request, tid }) => {
   const body = await readJson(request);
   const name = requiredText(body.name, 'nombre del negocio', 100);
   const logo = image(body.logo);
-  if (logo === undefined) await db.prepare('UPDATE tenants SET name = ? WHERE id = ?').bind(name, tid).run();
-  else await db.prepare('UPDATE tenants SET name = ?, logo = ? WHERE id = ?').bind(name, logo, tid).run();
+  const cur = await db.prepare('SELECT * FROM tenants WHERE id = ?').bind(tid).first();
+  const mode = body.default_interest_mode === undefined ? cur.default_interest_mode : interestMode(body.default_interest_mode);
+  const rate = body.default_interest_rate === undefined ? cur.default_interest_rate : percent(body.default_interest_rate, 'interés');
+  const late = body.default_late_rate === undefined ? cur.default_late_rate : percent(body.default_late_rate, 'recargo por mora', 100);
+  const wa = body.whatsapp_on_payment === undefined ? cur.whatsapp_on_payment : body.whatsapp_on_payment ? 1 : 0;
+  await db.prepare(`UPDATE tenants SET name = ?, logo = ?, default_interest_mode = ?, default_interest_rate = ?, default_late_rate = ?, whatsapp_on_payment = ? WHERE id = ?`)
+    .bind(name, logo === undefined ? cur.logo : logo, mode, rate, late, wa, tid).run();
   return json({ ok: true });
 }, { role: 'owner' });
 
@@ -215,7 +220,7 @@ route('GET', '/api/dashboard', async ({ db, tid, today: t }) => {
         ORDER BY c.name`).bind(tid, t).all(),
     db.prepare('SELECT COALESCE(SUM(amount),0) AS v, COUNT(*) AS n FROM payments WHERE tenant_id = ? AND date = ?').bind(tid, t).first(),
     db.prepare(`SELECT COALESCE(SUM(p.amount),0) AS collected,
-        COALESCE(SUM(p.amount * (l.total_amount - l.principal) / l.total_amount),0) AS profit
+        COALESCE(SUM(CASE WHEN p.kind = 'late_fee' THEN p.amount ELSE p.amount * (l.total_amount - l.principal) / l.total_amount END),0) AS profit
       FROM payments p JOIN loans l ON l.id = p.loan_id WHERE p.tenant_id = ? AND p.date >= ?`).bind(tid, ms).first(),
   ]);
   const loans = loansRes.results.map((l) => decorateLoan(l, t));
@@ -244,6 +249,16 @@ route('GET', '/api/dashboard', async ({ db, tid, today: t }) => {
   });
 });
 
+function interestMode(v) {
+  if (v !== 'total' && v !== 'per_period') throw new HttpError(400, 'Elegí cómo se calcula el interés');
+  return v;
+}
+function percent(v, field, max = 1000) {
+  const n = Number(v ?? 0);
+  if (!Number.isFinite(n) || n < 0 || n > max) throw new HttpError(400, `El ${field} no es válido`);
+  return round2(n);
+}
+
 const slimLoan = (l) => {
   const { client_photo, ...rest } = l;
   return rest;
@@ -256,6 +271,7 @@ function clientInput(body) {
     name: requiredText(body.name, 'nombre', 120),
     dni: text(body.dni, 20),
     phone: text(body.phone, 40),
+    whatsapp: text(body.whatsapp, 40),
     address: text(body.address, 200),
     notes: text(body.notes, 2000),
     photo: image(body.photo),
@@ -290,8 +306,8 @@ route('GET', '/api/clients', async ({ db, tid, today: t, url }) => {
 
 route('POST', '/api/clients', async ({ db, request, tid }) => {
   const c = clientInput(await readJson(request));
-  const row = await db.prepare('INSERT INTO clients (tenant_id, name, dni, phone, address, notes, photo) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id')
-    .bind(tid, c.name, c.dni, c.phone, c.address, c.notes, c.photo ?? null).first();
+  const row = await db.prepare('INSERT INTO clients (tenant_id, name, dni, phone, whatsapp, address, notes, photo) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id')
+    .bind(tid, c.name, c.dni, c.phone, c.whatsapp, c.address, c.notes, c.photo ?? null).first();
   return json({ id: row.id }, 201);
 });
 
@@ -300,7 +316,7 @@ route('GET', '/api/clients/:id', async ({ db, tid, params, today: t }) => {
   const [{ results: loans }, { results: collaterals }, { results: payments }] = await Promise.all([
     db.prepare(loanSummarySQL('l.client_id = ?3') + ' ORDER BY l.created_at DESC').bind(t, tid, params.id).all(),
     db.prepare('SELECT id, loan_id, description, estimated_value, status, notes, created_at, photo FROM collaterals WHERE tenant_id = ? AND client_id = ? ORDER BY id DESC').bind(tid, params.id).all(),
-    db.prepare('SELECT id, loan_id, amount, date, method, note FROM payments WHERE tenant_id = ? AND client_id = ? ORDER BY date DESC, id DESC LIMIT 50').bind(tid, params.id).all(),
+    db.prepare('SELECT id, loan_id, amount, date, method, note, kind FROM payments WHERE tenant_id = ? AND client_id = ? ORDER BY date DESC, id DESC LIMIT 50').bind(tid, params.id).all(),
   ]);
   return json({ client, loans: loans.map((l) => slimLoan(decorateLoan(l, t))), collaterals, payments });
 });
@@ -309,8 +325,8 @@ route('PUT', '/api/clients/:id', async ({ db, request, tid, params }) => {
   const c = clientInput(await readJson(request));
   mustFind(await db.prepare('SELECT id FROM clients WHERE id = ? AND tenant_id = ?').bind(params.id, tid).first(), 'el cliente');
   const setPhoto = c.photo !== undefined;
-  await db.prepare(`UPDATE clients SET name = ?, dni = ?, phone = ?, address = ?, notes = ?${setPhoto ? ', photo = ?' : ''} WHERE id = ? AND tenant_id = ?`)
-    .bind(...[c.name, c.dni, c.phone, c.address, c.notes, ...(setPhoto ? [c.photo] : []), params.id, tid]).run();
+  await db.prepare(`UPDATE clients SET name = ?, dni = ?, phone = ?, whatsapp = ?, address = ?, notes = ?${setPhoto ? ', photo = ?' : ''} WHERE id = ? AND tenant_id = ?`)
+    .bind(...[c.name, c.dni, c.phone, c.whatsapp, c.address, c.notes, ...(setPhoto ? [c.photo] : []), params.id, tid]).run();
   return json({ ok: true });
 });
 
@@ -329,12 +345,12 @@ function loanInput(body) {
   if (!frequency) throw new HttpError(400, 'Elegí si el préstamo es diario, semanal o mensual');
   const n = Number(body.installments_count);
   if (!Number.isInteger(n) || n < 1 || n > 400) throw new HttpError(400, 'La cantidad de cuotas debe ser entre 1 y 400');
-  const rate = Number(body.interest_rate ?? 0);
-  if (!Number.isFinite(rate) || rate < 0 || rate > 1000) throw new HttpError(400, 'El interés no es válido');
   return {
     client_id: Number(body.client_id),
     principal: money(body.principal, 'monto prestado'),
-    interest_rate: round2(rate),
+    interest_rate: percent(body.interest_rate, 'interés'),
+    interest_mode: interestMode(body.interest_mode ?? 'total'),
+    late_rate: percent(body.late_rate, 'recargo por mora', 100),
     installments_count: n,
     frequency,
     start_date: isoDate(body.start_date, 'fecha del préstamo'),
@@ -363,9 +379,9 @@ route('POST', '/api/loans', async ({ db, request, tid }) => {
   const l = loanInput(body);
   mustFind(await db.prepare('SELECT id FROM clients WHERE id = ? AND tenant_id = ?').bind(l.client_id, tid).first(), 'el cliente');
   const plan = buildPlan(l);
-  const row = await db.prepare(`INSERT INTO loans (tenant_id, client_id, principal, interest_rate, frequency, installments_count, installment_amount, total_amount, start_date, skip_sundays, notes)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`)
-    .bind(tid, l.client_id, l.principal, l.interest_rate, l.frequency, l.installments_count, plan.installment_amount, plan.total, l.start_date, l.skip_sundays, l.notes).first();
+  const row = await db.prepare(`INSERT INTO loans (tenant_id, client_id, principal, interest_rate, interest_mode, late_rate, frequency, installments_count, installment_amount, total_amount, start_date, skip_sundays, notes)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`)
+    .bind(tid, l.client_id, l.principal, l.interest_rate, l.interest_mode, l.late_rate, l.frequency, l.installments_count, plan.installment_amount, plan.total, l.start_date, l.skip_sundays, l.notes).first();
   await db.batch(plan.items.map((i) =>
     db.prepare('INSERT INTO installments (tenant_id, loan_id, number, due_date, amount) VALUES (?, ?, ?, ?, ?)').bind(tid, row.id, i.number, i.due_date, i.amount)));
   // Empeño opcional cargado junto con el préstamo
@@ -412,22 +428,38 @@ route('DELETE', '/api/loans/:id', async ({ db, tid, params }) => {
 
 route('POST', '/api/loans/:id/payments', async ({ db, request, tid, params, user, today: t, env }) => {
   const body = await readJson(request);
-  const loan = mustFind(await db.prepare(loanSummarySQL('l.id = ?3')).bind(t, tid, params.id).first(), 'el préstamo');
-  const amount = money(body.amount, 'monto del pago');
-  const balance = round2(loan.total_amount - loan.paid);
-  if (amount > balance + 0.004) throw new HttpError(400, `El pago supera lo que se debe (${balance})`);
+  const loan = decorateLoan(mustFind(await db.prepare(loanSummarySQL('l.id = ?3')).bind(t, tid, params.id).first(), 'el préstamo'), t);
+  const amount = money(body.amount ?? 0, 'monto del pago', { allowZero: true });
+  const lateFee = money(body.late_fee ?? 0, 'recargo', { allowZero: true });
+  if (amount === 0 && lateFee === 0) throw new HttpError(400, 'Ingresá el monto que te pagó');
+  if (amount > loan.balance + 0.004) throw new HttpError(400, `El pago supera lo que se debe (${loan.balance})`);
   const date = body.date ? isoDate(body.date, 'fecha del pago') : t;
   const method = ['efectivo', 'transferencia', 'otro'].includes(body.method) ? body.method : 'efectivo';
-  const row = await db.prepare('INSERT INTO payments (tenant_id, loan_id, client_id, amount, date, method, note, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id')
-    .bind(tid, loan.id, loan.client_id, amount, date, method, text(body.note, 300), user.id).first();
+  const note = text(body.note, 300);
+  const insert = (amt, kind) => db.prepare('INSERT INTO payments (tenant_id, loan_id, client_id, amount, date, method, note, user_id, kind) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(tid, loan.id, loan.client_id, amt, date, method, note, user.id, kind);
+  const stmts = [];
+  if (amount > 0) stmts.push(insert(amount, 'installment'));
+  if (lateFee > 0) stmts.push(insert(lateFee, 'late_fee'));
+  await db.batch(stmts);
   await reallocate(env, tid, loan.id);
-  return json({ id: row.id }, 201);
+  // Datos para el comprobante que se manda por WhatsApp.
+  const after = decorateLoan(await db.prepare(loanSummarySQL('l.id = ?3')).bind(t, tid, loan.id).first(), t);
+  const client = await db.prepare('SELECT name, phone, whatsapp FROM clients WHERE id = ?').bind(loan.client_id).first();
+  return json({
+    ok: true,
+    receipt: {
+      client_name: client.name, whatsapp: client.whatsapp || client.phone, amount, late_fee: lateFee, date, method,
+      balance: after.balance, paid_count: after.paid_count, installments_count: after.installments_count,
+      next_due: after.next_due, status: after.status, overdue_amount: after.overdue_amount,
+    },
+  }, 201);
 });
 
 route('GET', '/api/payments', async ({ db, tid, url, today: t }) => {
   const from = url.searchParams.get('from') ? isoDate(url.searchParams.get('from')) : monthStart(t);
   const to = url.searchParams.get('to') ? isoDate(url.searchParams.get('to')) : t;
-  const { results } = await db.prepare(`SELECT p.id, p.loan_id, p.client_id, p.amount, p.date, p.method, p.note, c.name AS client_name, u.name AS user_name
+  const { results } = await db.prepare(`SELECT p.id, p.loan_id, p.client_id, p.amount, p.date, p.method, p.note, p.kind, c.name AS client_name, u.name AS user_name
       FROM payments p JOIN clients c ON c.id = p.client_id LEFT JOIN users u ON u.id = p.user_id
       WHERE p.tenant_id = ? AND p.date BETWEEN ? AND ? ORDER BY p.date DESC, p.id DESC LIMIT 1000`).bind(tid, from, to).all();
   return json({ from, to, total: round2(results.reduce((s, p) => s + p.amount, 0)), payments: results });

@@ -4,7 +4,8 @@ Sistema web para prestamistas. Cada prestamista que compra el sistema entra con 
 
 ## Qué hace
 
-- **Clientes**: nombre, DNI, teléfono, dirección, foto y notas. Botones para llamar o escribir por WhatsApp.
+- **Clientes**: nombre, DNI, teléfono, WhatsApp, dirección, foto y notas. Botones para llamar o escribir por WhatsApp.
+- **Comprobante por WhatsApp**: al registrar un pago se abre WhatsApp con el comprobante ya escrito (monto, cuotas pagadas, saldo y próxima cuota). Solo hay que tocar "Enviar".
 - **Capital**: lo que cargaste para prestar, lo disponible y lo que está en la calle.
 - **Préstamos** diarios, semanales o mensuales, con interés, cantidad de cuotas y fechas. En los diarios se puede elegir no cobrar los domingos.
 - **Mora**: quién está al día, quién está atrasado, cuánto debe y cuántos días de atraso tiene.
@@ -16,7 +17,10 @@ Sistema web para prestamistas. Cada prestamista que compra el sistema entra con 
 
 ## Cómo se calculan los números
 
-- **Interés**: es el porcentaje total del préstamo. Ejemplo: prestás $100.000 al 20% → se cobra $120.000 en total, dividido en cuotas iguales.
+- **Interés**: cada prestamista elige cómo lo cobra (y lo puede cambiar en cada préstamo):
+  - **Total**: prestás $100.000 al 20% → se cobra $120.000, en cuotas iguales.
+  - **Por día / semana / mes**: prestás $100.000 al 1% por día en 30 cuotas → 30% de interés → $130.000.
+- **Recargo por mora**: un % por día sobre cada cuota vencida, por los días que lleva vencida. Se cobra aparte al registrar el pago (se puede cambiar o dejar en 0). Poné 0% si no se cobra recargo.
 - **Primera cuota**: vence un período después de la fecha del préstamo (un día, una semana o un mes).
 - **Pagos**: cada pago se aplica a la cuota más vieja que falte pagar. Se aceptan pagos parciales.
 - **En mora**: el cliente tiene alguna cuota con fecha vencida que no pagó completa.

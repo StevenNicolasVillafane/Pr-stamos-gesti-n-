@@ -350,6 +350,8 @@ async function viewClientForm({ params, isCurrent }) {
         <div class="field"><label>DNI</label><input class="input" name="dni" value="${esc(c.dni)}" inputmode="numeric"></div>
         <div class="field"><label>Teléfono</label><input class="input" name="phone" value="${esc(c.phone)}" type="tel"></div>
       </div>
+      <div class="field"><label>WhatsApp</label><input class="input" name="whatsapp" value="${esc(c.whatsapp)}" type="tel" placeholder="Si es el mismo que el teléfono, dejalo vacío">
+        <span class="hint">Con código de área, sin 0 ni 15. Ej: 11 5432-1098</span></div>
       <div class="field"><label>Dirección</label><input class="input" name="address" value="${esc(c.address)}"></div>
       <div class="field"><label>Notas</label><textarea class="input" name="notes" placeholder="Referencias, horarios de cobro, lo que quieras recordar">${esc(c.notes)}</textarea></div>
       <div class="error-box hidden"></div>
@@ -385,7 +387,7 @@ async function viewClient({ params, isCurrent }) {
   const balance = active.reduce((s, l) => s + l.balance, 0);
   const overdue = active.reduce((s, l) => s + l.overdue_amount, 0);
   const st = active.length === 0 ? 'sin_deuda' : overdue > 0 ? 'en_mora' : 'al_dia';
-  const wa = waLink(c.phone, `Hola ${c.name.split(' ')[0]}, te escribo de ${state.tenant.name}.`);
+  const wa = waLink(c.whatsapp || c.phone, `Hola ${c.name.split(' ')[0]}, te escribo de ${state.tenant.name}.`);
   page.innerHTML = `
     <div class="card pad">
       <div class="profile">
@@ -407,6 +409,7 @@ async function viewClient({ params, isCurrent }) {
     <div class="section"><div class="section-head"><h2>Datos</h2></div>
       <div class="card pad kv">
         <div><span>Teléfono</span><strong>${esc(c.phone || '—')}</strong></div>
+        <div><span>WhatsApp</span><strong>${esc(c.whatsapp || c.phone || '—')}</strong></div>
         <div><span>Dirección</span><strong>${esc(c.address || '—')}</strong></div>
         <div><span>Cliente desde</span><strong>${esc(fmtDate(c.created_at, { year: true }))}</strong></div>
       </div>
@@ -418,7 +421,7 @@ async function viewClient({ params, isCurrent }) {
       <div class="list">${collaterals.length ? collaterals.map((g) => collateralRow({ ...g, client_name: c.name })).join('') : emptyBox('No dejó nada en garantía', 'box')}</div></div>
     <div class="section"><div class="section-head"><h2>Últimos pagos</h2></div>
       <div class="list">${payments.length ? payments.map((p) => `
-        <div class="row" data-loan="${p.loan_id}"><div class="main"><div class="title num">${fmtMoney(p.amount)}</div><div class="sub">${esc(fmtDate(p.date, { weekday: true }))} · ${esc(p.method)}</div></div><div class="end muted small">Préstamo #${p.loan_id}</div></div>`).join('') : emptyBox('Todavía no hay pagos', 'cash')}</div></div>`;
+        <div class="row" data-loan="${p.loan_id}"><div class="main"><div class="title num">${fmtMoney(p.amount)}</div><div class="sub">${esc(fmtDate(p.date, { weekday: true }))} · ${kindLabel(p)}${esc(p.method)}</div></div><div class="end muted small">Préstamo #${p.loan_id}</div></div>`).join('') : emptyBox('Todavía no hay pagos', 'cash')}</div></div>`;
   bindLoanRows(page);
   page.querySelectorAll('[data-loan]').forEach((el) => el.addEventListener('click', () => go('/prestamos/' + el.dataset.loan)));
   bindCollateralRows(page, () => router());
@@ -481,10 +484,16 @@ async function viewLoanForm({ query, isCurrent }) {
       <div class="field"><label>Frecuencia de pago</label>
         <div class="seg" data-freq><button type="button" data-v="daily" class="active">Diario</button><button type="button" data-v="weekly">Semanal</button><button type="button" data-v="monthly">Mensual</button></div>
         <input type="hidden" name="frequency" value="daily"></div>
+      <div class="field"><label>¿Cómo cobrás el interés?</label>
+        <div class="seg" data-mode><button type="button" data-v="total">Total del préstamo</button><button type="button" data-v="per_period" data-per>Por día</button></div>
+        <input type="hidden" name="interest_mode" value="${esc(state.tenant.default_interest_mode || 'total')}">
+        <span class="hint" data-mode-hint></span></div>
       <div class="grid-2">
-        <div class="field"><label>Interés total %</label><input class="input num" name="interest_rate" inputmode="decimal" value="20"></div>
+        <div class="field"><label data-rate-label>Interés %</label><input class="input num" name="interest_rate" inputmode="decimal" value="${esc(state.tenant.default_interest_rate ?? 20)}"></div>
         <div class="field"><label>Cantidad de cuotas</label><input class="input num" name="installments_count" inputmode="numeric" value="24"></div>
       </div>
+      <div class="field"><label>Recargo por mora (% por día)</label><input class="input num" name="late_rate" inputmode="decimal" value="${esc(state.tenant.default_late_rate ?? 0)}">
+        <span class="hint">Se suma por cada día de atraso sobre lo vencido. Poné 0 si no cobrás recargo.</span></div>
       <div class="field"><label>Fecha del préstamo</label><input class="input" type="date" name="start_date" value="${todayISO()}" required><span class="hint">La primera cuota vence un período después de esta fecha.</span></div>
       <label class="check" data-sundays><input type="checkbox" name="skip_sundays" checked> No cobrar los domingos</label>
       <div class="preview" data-preview><span class="muted small">Completá el monto para ver el plan de pagos.</span></div>
@@ -506,10 +515,24 @@ async function viewLoanForm({ query, isCurrent }) {
     page.querySelectorAll('[data-freq] button').forEach((x) => x.classList.toggle('active', x === b));
     freqInput.value = b.dataset.v;
     form.elements.installments_count.value = defaults[b.dataset.v];
+    syncMode();
     page.querySelector('[data-sundays]').classList.toggle('hidden', b.dataset.v !== 'daily');
     preview();
   }));
   const num = parseAmount;
+  const modeInput = form.elements.interest_mode;
+  const syncMode = () => {
+    const word = PERIOD_WORD[freqInput.value];
+    page.querySelector('[data-per]').textContent = `Por ${word}`;
+    page.querySelectorAll('[data-mode] button').forEach((x) => x.classList.toggle('active', x.dataset.v === modeInput.value));
+    const perPeriod = modeInput.value === 'per_period';
+    page.querySelector('[data-rate-label]').textContent = perPeriod ? `Interés % por ${word}` : 'Interés % total';
+    page.querySelector('[data-mode-hint]').textContent = perPeriod
+      ? `Ej: 1% por ${word} en 30 cuotas = 30% de interés.`
+      : 'Ej: 20% sobre $100.000 = se cobran $120.000 en total.';
+  };
+  page.querySelectorAll('[data-mode] button').forEach((b) => b.addEventListener('click', () => { modeInput.value = b.dataset.v; syncMode(); preview(); }));
+  syncMode();
   let pt;
   const preview = () => {
     clearTimeout(pt);
@@ -522,7 +545,7 @@ async function viewLoanForm({ query, isCurrent }) {
         const n = p.items.length;
         el.innerHTML = `
           <div class="line"><span class="muted">Prestás</span><strong class="num">${fmtMoney(principal)}</strong></div>
-          <div class="line"><span class="muted">Interés (${esc(form.elements.interest_rate.value || 0)}%)</span><strong class="num">${fmtMoney(p.total - principal)}</strong></div>
+          <div class="line"><span class="muted">Interés (${esc(interestLabel({ interest_rate: num(form.elements.interest_rate.value || 0), interest_mode: modeInput.value, frequency: freqInput.value }))})</span><strong class="num">${fmtMoney(p.total - principal)}</strong></div>
           <div class="line"><span class="muted">${n} cuotas de</span><strong class="num">${fmtMoney(p.installment_amount)}</strong></div>
           <div class="line"><span class="muted">Primera cuota</span><span>${esc(fmtDate(p.items[0].due_date, { weekday: true }))}</span></div>
           <div class="line"><span class="muted">Última cuota</span><span>${esc(fmtDate(p.items[n - 1].due_date, { weekday: true, year: true }))}</span></div>
@@ -534,6 +557,8 @@ async function viewLoanForm({ query, isCurrent }) {
     client_id: form.elements.client_id.value,
     principal: num(form.elements.principal.value),
     interest_rate: num(form.elements.interest_rate.value || 0),
+    interest_mode: modeInput.value,
+    late_rate: num(form.elements.late_rate.value || 0),
     installments_count: Number(form.elements.installments_count.value),
     frequency: freqInput.value,
     start_date: form.elements.start_date.value,
@@ -551,6 +576,12 @@ async function viewLoanForm({ query, isCurrent }) {
   });
 }
 
+const PERIOD_WORD = { daily: 'día', weekly: 'semana', monthly: 'mes' };
+function interestLabel(l) {
+  return l.interest_mode === 'per_period' ? `${l.interest_rate}% por ${PERIOD_WORD[l.frequency]}` : `${l.interest_rate}% total`;
+}
+const kindLabel = (p) => (p.kind === 'late_fee' ? 'recargo por mora · ' : '');
+
 const INST_LABEL = { pagada: 'Pagada', vencida: 'Vencida', hoy: 'Vence hoy', parcial: 'Pago parcial', pendiente: '' };
 
 async function viewLoan({ params, isCurrent }) {
@@ -561,13 +592,13 @@ async function viewLoan({ params, isCurrent }) {
   const pct = Math.round((l.paid / l.total_amount) * 100);
   const owner = state.me.role === 'owner';
   const next = installments.find((i) => i.state !== 'pagada');
-  const wa = waLink(l.client_phone, l.state === 'en_mora'
+  const wa = waLink(l.client_whatsapp || l.client_phone, l.state === 'en_mora'
     ? `Hola ${l.client_name.split(' ')[0]}, te recuerdo que tenés ${fmtMoney(l.overdue_amount)} vencido. Saldo total: ${fmtMoney(l.balance)}.`
     : `Hola ${l.client_name.split(' ')[0]}, te recuerdo tu próxima cuota de ${fmtMoney(next ? next.amount - next.paid_amount : 0)}.`);
   page.innerHTML = `
     <div class="hero">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
-        <a href="#/clientes/${l.client_id}" style="display:flex;gap:10px;align-items:center;min-width:0">${avatar(l.client_name, l.client_photo)}<div style="min-width:0"><div style="font-weight:600">${esc(l.client_name)}</div><div class="label">${FREQ[l.frequency]} · ${l.installments_count} cuotas · ${l.interest_rate}%</div></div></a>
+        <a href="#/clientes/${l.client_id}" style="display:flex;gap:10px;align-items:center;min-width:0">${avatar(l.client_name, l.client_photo)}<div style="min-width:0"><div style="font-weight:600">${esc(l.client_name)}</div><div class="label">${FREQ[l.frequency]} · ${l.installments_count} cuotas · ${esc(interestLabel(l))}</div></div></a>
         ${pill(l.state)}
       </div>
       <div class="label" style="margin-top:18px">Saldo pendiente</div>
@@ -580,11 +611,12 @@ async function viewLoan({ params, isCurrent }) {
       ${wa ? `<a class="btn secondary" href="${esc(wa)}" target="_blank" rel="noopener" style="flex:0 0 auto">${icon('chat')}</a>` : ''}
     </div>` : ''}
     ${l.state === 'en_mora' ? `<div class="card pad" style="margin-top:12px;border-color:#f1d4d4;background:var(--late-bg);color:var(--late)">
-      <strong>${l.overdue_count} ${l.overdue_count === 1 ? 'cuota vencida' : 'cuotas vencidas'}</strong> · ${fmtMoney(l.overdue_amount)} · ${relDays(l.days_late)} de atraso</div>` : ''}
+      <strong>${l.overdue_count} ${l.overdue_count === 1 ? 'cuota vencida' : 'cuotas vencidas'}</strong> · ${fmtMoney(l.overdue_amount)} · ${relDays(l.days_late)} de atraso${l.late_fee_due > 0 ? `<br>Recargo por mora: ${fmtMoney(l.late_fee_due)}` : ''}</div>` : ''}
     <div class="section"><div class="section-head"><h2>Detalle</h2></div>
       <div class="card pad kv">
         <div><span>Prestado</span><strong class="num">${fmtMoney(l.principal)}</strong></div>
-        <div><span>Interés</span><strong class="num">${l.interest_rate}% · ${fmtMoney(l.total_amount - l.principal)}</strong></div>
+        <div><span>Interés</span><strong class="num">${esc(interestLabel(l))} · ${fmtMoney(l.total_amount - l.principal)}</strong></div>
+        <div><span>Recargo por mora</span><strong class="num">${l.late_rate > 0 ? l.late_rate + '% por día' : 'No cobra'}${l.late_fee_due > 0 ? ' · debe ' + fmtMoney(l.late_fee_due) : ''}</strong></div>
         <div><span>Cuota</span><strong class="num">${fmtMoney(l.installment_amount)}</strong></div>
         <div><span>Fecha del préstamo</span><strong>${esc(fmtDate(l.start_date, { year: true }))}</strong></div>
         ${l.frequency === 'daily' ? `<div><span>Domingos</span><strong>${l.skip_sundays ? 'No se cobra' : 'Se cobra'}</strong></div>` : ''}
@@ -601,7 +633,7 @@ async function viewLoan({ params, isCurrent }) {
     <div class="section"><div class="section-head"><h2>Pagos</h2><span class="muted small">${payments.length}</span></div>
       <div class="list">${payments.length ? payments.map((p) => `
         <div class="row" style="cursor:default">
-          <div class="main"><div class="title num">${fmtMoney(p.amount)}</div><div class="sub">${esc(fmtDate(p.date, { weekday: true, year: true }))} · ${esc(p.method)}${p.user_name ? ' · ' + esc(p.user_name) : ''}${p.note ? ' · ' + esc(p.note) : ''}</div></div>
+          <div class="main"><div class="title num">${fmtMoney(p.amount)}</div><div class="sub">${esc(fmtDate(p.date, { weekday: true, year: true }))} · ${kindLabel(p)}${esc(p.method)}${p.user_name ? ' · ' + esc(p.user_name) : ''}${p.note ? ' · ' + esc(p.note) : ''}</div></div>
           ${owner ? `<button class="btn ghost sm" data-del-pay="${p.id}" aria-label="Borrar pago">${icon('trash')}</button>` : ''}
         </div>`).join('') : emptyBox('Todavía no hay pagos', 'cash')}</div></div>
     ${owner && payments.length === 0 ? '<button class="btn danger block" style="margin-top:24px" data-del-loan>Borrar préstamo</button>' : ''}`;
@@ -622,12 +654,14 @@ function paySheet(l, next, done) {
   sheet('Registrar pago', `
     <form class="form">
       <div class="muted small">${esc(l.client_name)} · saldo ${fmtMoney(l.balance)}</div>
-      <div class="field"><label>Monto recibido</label><div class="input-money"><span>$</span><input class="input num" name="amount" inputmode="decimal" value="${Math.round(suggested * 100) / 100}" required style="font-size:22px;height:56px;font-weight:600"></div>
+      <div class="field"><label>Monto para las cuotas</label><div class="input-money"><span>$</span><input class="input num" name="amount" inputmode="decimal" value="${Math.round(suggested * 100) / 100}" style="font-size:22px;height:56px;font-weight:600"></div>
         <div class="chips" style="margin:4px 0 0">
           ${next ? `<button type="button" class="chip" data-amt="${next.amount - next.paid_amount}">1 cuota</button>` : ''}
           ${l.overdue_amount > 0 ? `<button type="button" class="chip" data-amt="${l.overdue_amount}">Lo vencido</button>` : ''}
           <button type="button" class="chip" data-amt="${l.balance}">Todo</button>
         </div></div>
+      ${l.late_rate > 0 ? `<div class="field"><label>Recargo por mora</label><div class="input-money"><span>$</span><input class="input num" name="late_fee" inputmode="decimal" value="${l.late_fee_due > 0 ? Math.round(l.late_fee_due * 100) / 100 : ''}" placeholder="0"></div>
+        <span class="hint">${l.late_fee_due > 0 ? `Lleva ${fmtMoney(l.late_fee_due)} de recargo (${l.late_rate}% por día). Podés cobrarlo, cambiarlo o dejarlo en 0.` : 'No tiene recargo pendiente.'}</span></div>` : ''}
       <div class="grid-2">
         <div class="field"><label>Fecha</label><input class="input" type="date" name="date" value="${todayISO()}"></div>
         <div class="field"><label>Forma de pago</label><select class="input" name="method"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="otro">Otro</option></select></div>
@@ -639,12 +673,53 @@ function paySheet(l, next, done) {
     const form = el.querySelector('form');
     el.querySelectorAll('[data-amt]').forEach((b) => b.addEventListener('click', () => { form.elements.amount.value = Math.round(Number(b.dataset.amt) * 100) / 100; }));
     handleSubmit(form, async (d) => {
-      await api(`/loans/${l.id}/payments`, { method: 'POST', body: { ...d, amount: parseAmount(d.amount) } });
+      const r = await api(`/loans/${l.id}/payments`, { method: 'POST', body: { ...d, amount: parseAmount(d.amount), late_fee: parseAmount(d.late_fee) } });
       close();
-      toast('Pago registrado');
       done();
+      receiptSheet(r.receipt);
     });
   });
+}
+
+// Texto del comprobante que se manda por WhatsApp.
+function receiptText(r) {
+  const lines = [
+    `*${state.tenant.name}*`,
+    `Comprobante de pago`,
+    ``,
+    `Cliente: ${r.client_name}`,
+    `Fecha: ${fmtDate(r.date, { year: true })}`,
+  ];
+  if (r.amount > 0) lines.push(`Pago de cuotas: ${fmtMoney(r.amount)}`);
+  if (r.late_fee > 0) lines.push(`Recargo por mora: ${fmtMoney(r.late_fee)}`);
+  if (r.amount > 0 && r.late_fee > 0) lines.push(`*Total pagado: ${fmtMoney(r.amount + r.late_fee)}*`);
+  lines.push(`Forma de pago: ${r.method}`, ``);
+  if (r.status === 'paid') lines.push('✅ ¡Préstamo cancelado! Gracias por cumplir.');
+  else {
+    lines.push(`Cuotas pagadas: ${r.paid_count} de ${r.installments_count}`, `Saldo pendiente: ${fmtMoney(r.balance)}`);
+    if (r.overdue_amount > 0) lines.push(`Vencido sin pagar: ${fmtMoney(r.overdue_amount)}`);
+    else if (r.next_due) lines.push(`Próxima cuota: ${fmtDate(r.next_due, { weekday: true })}`);
+  }
+  lines.push('', '¡Gracias!');
+  return lines.join('\n');
+}
+
+function receiptSheet(r) {
+  const link = waLink(r.whatsapp, receiptText(r));
+  const total = r.amount + r.late_fee;
+  sheet('Pago registrado', `
+    <div style="text-align:center;margin:-4px 0 18px">
+      <div style="width:52px;height:52px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;margin:0 auto 10px">${icon('check', 26)}</div>
+      <div class="num" style="font-size:28px;font-weight:700;letter-spacing:-.02em">${fmtMoney(total)}</div>
+      <div class="muted small">${esc(r.client_name)} · ${r.status === 'paid' ? 'préstamo cancelado' : 'saldo ' + fmtMoney(r.balance)}</div>
+    </div>
+    ${link ? `<a class="btn block" href="${esc(link)}" target="_blank" rel="noopener" data-wa>${icon('chat')} Enviar comprobante por WhatsApp</a>`
+      : '<div class="card pad small muted">Este cliente no tiene WhatsApp cargado. Agregalo en su ficha para mandarle el comprobante.</div>'}
+    <button class="btn secondary block" style="margin-top:10px" data-ok>Listo</button>`, (el, close) => {
+    el.querySelector('[data-ok]').onclick = close;
+    el.querySelector('[data-wa]')?.addEventListener('click', () => setTimeout(close, 300));
+  });
+  if (link && state.tenant.whatsapp_on_payment) window.open(link, '_blank', 'noopener');
 }
 
 /* ───────────── Cobros (registro de pagos) ───────────── */
@@ -673,7 +748,7 @@ async function viewPayments({ query, isCurrent }) {
       <div class="section"><div class="section-head"><h3>${esc(fmtDate(day, { weekday: true }))}</h3><span class="muted small num">${fmtMoney(list.reduce((s, p) => s + p.amount, 0))}</span></div>
       <div class="list">${list.map((p) => `
         <div class="row" data-loan="${p.loan_id}">${avatar(p.client_name)}
-          <div class="main"><div class="title">${esc(p.client_name)}</div><div class="sub">${esc(p.method)}${p.user_name ? ' · cobró ' + esc(p.user_name) : ''}${p.note ? ' · ' + esc(p.note) : ''}</div></div>
+          <div class="main"><div class="title">${esc(p.client_name)}</div><div class="sub">${kindLabel(p)}${esc(p.method)}${p.user_name ? ' · cobró ' + esc(p.user_name) : ''}${p.note ? ' · ' + esc(p.note) : ''}</div></div>
           <div class="end amount num">${fmtMoney(p.amount)}</div></div>`).join('')}</div></div>`).join('') : `<div class="section">${emptyBox('No hay pagos en este período', 'cash')}</div>`}`;
   page.querySelectorAll('[data-loan]').forEach((el) => el.addEventListener('click', () => go('/prestamos/' + el.dataset.loan)));
 }
@@ -818,6 +893,22 @@ async function viewMore({ isCurrent }) {
         <div class="error-box hidden"></div>
         <button class="btn" type="submit">Guardar</button>
       </form></div>
+    <div class="section"><div class="section-head"><h2>Intereses y cobros</h2></div>
+      <form class="form card pad" data-rates>
+        <p class="muted small" style="margin:0">Son los valores que aparecen al crear un préstamo. En cada préstamo los podés cambiar.</p>
+        <div class="field"><label>¿Cómo cobrás el interés?</label>
+          <select class="input" name="default_interest_mode">
+            <option value="total" ${state.tenant.default_interest_mode === 'total' ? 'selected' : ''}>Un % total sobre el préstamo</option>
+            <option value="per_period" ${state.tenant.default_interest_mode === 'per_period' ? 'selected' : ''}>Un % por día / semana / mes</option>
+          </select></div>
+        <div class="grid-2">
+          <div class="field"><label>Interés %</label><input class="input num" name="default_interest_rate" inputmode="decimal" value="${esc(state.tenant.default_interest_rate)}"></div>
+          <div class="field"><label>Recargo mora % por día</label><input class="input num" name="default_late_rate" inputmode="decimal" value="${esc(state.tenant.default_late_rate)}"></div>
+        </div>
+        <label class="check"><input type="checkbox" name="whatsapp_on_payment" ${state.tenant.whatsapp_on_payment ? 'checked' : ''}> Abrir WhatsApp con el comprobante al registrar un pago</label>
+        <div class="error-box hidden"></div>
+        <button class="btn" type="submit">Guardar</button>
+      </form></div>
     <div class="section"><div class="section-head"><h2>Usuarios</h2><a href="#" data-add-user>+ Agregar</a></div>
       <div class="list" data-users><div class="empty"><div class="spinner" style="margin:auto"></div></div></div>
       <p class="muted tiny" style="margin:8px 2px 0">Los cobradores pueden cargar clientes, préstamos y pagos, pero no borrar pagos ni tocar el capital.</p></div>` : ''}
@@ -838,6 +929,18 @@ async function viewMore({ isCurrent }) {
     rememberBrand();
     toast('Datos del negocio guardados');
     router();
+  });
+  handleSubmit(page.querySelector('[data-rates]'), async (d) => {
+    const body = {
+      name: state.tenant.name,
+      default_interest_mode: d.default_interest_mode,
+      default_interest_rate: parseAmount(d.default_interest_rate),
+      default_late_rate: parseAmount(d.default_late_rate),
+      whatsapp_on_payment: d.whatsapp_on_payment,
+    };
+    await api('/tenant', { method: 'PUT', body });
+    Object.assign(state.tenant, body, { whatsapp_on_payment: body.whatsapp_on_payment ? 1 : 0 });
+    toast('Configuración guardada');
   });
   const loadUsers = async () => {
     const { users } = await api('/users');
