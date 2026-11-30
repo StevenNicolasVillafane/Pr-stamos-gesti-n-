@@ -83,7 +83,7 @@ route('GET', '/api/me', async ({ db, user }) => {
   const tenant = user.tenant_id
     ? await db.prepare('SELECT id, name, logo, currency, timezone, default_interest_mode, default_interest_rate, default_late_rate, whatsapp_on_payment, accent FROM tenants WHERE id = ?').bind(user.tenant_id).first()
     : null;
-  return json({ user: { id: user.id, username: user.username, name: user.name, role: user.role, admin: user.is_super }, tenant });
+  return json({ user: { id: user.id, username: user.username, name: user.name, role: user.role, admin: user.is_super, own: !!user.is_super && user.tenant_id === user.home_tenant_id }, tenant });
 }, { any: true });
 
 route('POST', '/api/me/password', async ({ db, request, user, env }) => {
@@ -105,7 +105,9 @@ route('GET', '/api/admin/tenants', async ({ db }) => {
       (SELECT username FROM users u WHERE u.tenant_id = t.id AND u.role = 'owner' ORDER BY id LIMIT 1) AS owner_username,
       (SELECT COUNT(*) FROM clients c WHERE c.tenant_id = t.id) AS clients,
       (SELECT COUNT(*) FROM loans l WHERE l.tenant_id = t.id AND l.status = 'active') AS active_loans
-    FROM tenants t ORDER BY t.created_at DESC`).all();
+    FROM tenants t
+    WHERE t.id NOT IN (SELECT home_tenant_id FROM users WHERE home_tenant_id IS NOT NULL)
+    ORDER BY t.created_at DESC`).all();
   return json({ tenants: results });
 }, { role: 'super' });
 
@@ -145,6 +147,8 @@ route('DELETE', '/api/admin/tenants/:id', async ({ db, request, params }) => {
   if (String(body.confirm || '').trim().toLowerCase() !== t.name.trim().toLowerCase()) {
     throw new HttpError(400, 'Escribí el nombre del negocio exactamente igual para confirmar');
   }
+  const home = await db.prepare('SELECT 1 FROM users WHERE home_tenant_id = ?').bind(t.id).first();
+  if (home) throw new HttpError(400, 'Este es tu propio sistema y no se puede eliminar desde acá');
   const id = t.id;
   await db.batch([
     db.prepare('UPDATE sessions SET acting_tenant_id = NULL WHERE acting_tenant_id = ?').bind(id),
@@ -167,6 +171,22 @@ route('POST', '/api/admin/tenants/:id/enter', async ({ db, params, user }) => {
   const t = mustFind(await db.prepare('SELECT id, active FROM tenants WHERE id = ?').bind(params.id).first(), 'el prestamista');
   if (!t.active) throw new HttpError(400, 'La cuenta está suspendida. Reactivala para entrar.');
   await db.prepare('UPDATE sessions SET acting_tenant_id = ? WHERE token_hash = ?').bind(t.id, user.tokenHash).run();
+  return json({ ok: true });
+}, { role: 'super' });
+
+// "Ver sistema": el administrador entra a su propio sistema (se crea la primera vez).
+route('POST', '/api/admin/my-system', async ({ db, user }) => {
+  let id = user.home_tenant_id;
+  const t = id ? await db.prepare('SELECT id FROM tenants WHERE id = ?').bind(id).first() : null;
+  if (!t) {
+    const created = await db.prepare("INSERT INTO tenants (name) VALUES ('Mi sistema') RETURNING id").first();
+    id = created.id;
+    await db.prepare('UPDATE users SET home_tenant_id = ? WHERE id = ?').bind(id, user.id).run();
+  }
+  await db.batch([
+    db.prepare('UPDATE tenants SET active = 1 WHERE id = ?').bind(id),
+    db.prepare('UPDATE sessions SET acting_tenant_id = ? WHERE token_hash = ?').bind(id, user.tokenHash),
+  ]);
   return json({ ok: true });
 }, { role: 'super' });
 
