@@ -156,7 +156,7 @@ function authLayout(inner) {
   app.innerHTML = `
     <div class="auth">
       <div class="auth-side">
-        <div class="brand"><div class="brand-logo" style="background:#fff;color:#0a0a0a">${icon('trend', 18)}</div><div class="brand-name">Gestión de Préstamos</div></div>
+        <div class="brand"><div class="brand-logo" style="background:#fff;color:#0a0a0a">${icon('trend', 18)}</div><div class="brand-name">Cobrix</div></div>
         <div>
           <h2>Tu cartera de préstamos, ordenada y bajo control.</h2>
           <p>Clientes, cuotas, cobros, empeños y mora en un solo lugar, desde el celular o la computadora.</p>
@@ -169,7 +169,7 @@ function authLayout(inner) {
       </div>
       <div class="auth-main">
         <div class="auth-box">${inner}</div>
-        <div class="auth-foot">${icon('lock')} Conexión segura · Tus datos están separados y protegidos</div>
+        <div class="auth-foot">${icon('lock')} Cobrix · Conexión segura · Tus datos están separados y protegidos</div>
       </div>
     </div>`;
 }
