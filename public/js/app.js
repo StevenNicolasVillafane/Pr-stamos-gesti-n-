@@ -82,7 +82,7 @@ router();
 
 /* ───────────── Marca del prestamista ───────────── */
 function rememberBrand() {
-  if (!state.tenant) return;
+  if (!state.tenant || state.me?.admin) return;
   try { localStorage.setItem(BRAND_KEY, JSON.stringify({ name: state.tenant.name, logo: state.tenant.logo, accent: state.tenant.accent })); } catch { /* sin almacenamiento */ }
   document.title = state.tenant.name;
   applyAccent(state.tenant.accent);
@@ -123,6 +123,7 @@ function shell({ title, back, action } = {}) {
         <div class="user">${esc(state.me?.name)}<br><a href="#" data-logout style="padding:6px 0;color:inherit">${icon('logout')} Salir</a></div>
       </aside>
       <div>
+        ${state.me?.admin && !super_ ? `<div class="admin-bar">${icon('building', 15)}<span>Estás en <b>${esc(t?.name || '')}</b> como administrador</span><button data-exit>Volver a administración</button></div>` : ''}
         <header class="topbar">
           ${back ? `<button class="back-btn" data-back aria-label="Volver">${icon('back', 18)}</button>` : ''}
           <div class="brand" ${back ? 'style="visibility:visible"' : ''}>
@@ -138,7 +139,22 @@ function shell({ title, back, action } = {}) {
     if (history.length > 1) history.back(); else go(back);
   });
   app.querySelector('[data-logout]')?.addEventListener('click', (e) => { e.preventDefault(); doLogout(); });
+  app.querySelector('[data-exit]')?.addEventListener('click', exitToAdmin);
   return app.querySelector('.page');
+}
+
+// El administrador entra al sistema de un prestamista, o vuelve a la administración.
+async function enterTenant(id) {
+  await api(`/admin/tenants/${id}/enter`, { method: 'POST' });
+  state.me = null;
+  state.tenant = null;
+  if (location.hash === '#/') router(); else go('/');
+}
+async function exitToAdmin() {
+  await api('/admin/exit', { method: 'POST' }).catch(() => {});
+  state.me = null;
+  state.tenant = null;
+  go('/admin');
 }
 
 async function doLogout() {
@@ -1016,10 +1032,26 @@ function passwordSheet() {
 }
 
 /* ───────────── Administración de la plataforma ───────────── */
+function deleteTenantSheet(t) {
+  sheet('Eliminar prestamista', `
+    <p style="margin:0 0 10px">Se borran <b>para siempre</b> todos los datos de <b>${esc(t.name)}</b>: clientes, préstamos, cobros, empeños, capital y usuarios.</p>
+    <p class="muted small" style="margin:0 0 16px">No se puede deshacer. Si solo querés que no entre más, mejor usá "Suspender cuenta".</p>
+    <form class="form">
+      <div class="field"><label>Para confirmar, escribí: ${esc(t.name)}</label><input class="input" name="confirm" autocomplete="off" required></div>
+      <div class="error-box hidden"></div>
+      <button class="btn danger block" type="submit">Eliminar para siempre</button>
+    </form>`, (el, close) => {
+    handleSubmit(el.querySelector('form'), async (d) => {
+      await api('/admin/tenants/' + t.id, { method: 'DELETE', body: d });
+      close(); toast('Prestamista eliminado'); router();
+    });
+  });
+}
+
 async function viewAdmin({ isCurrent }) {
   const page = shell({ action: `<button class="back-btn" data-out aria-label="Salir">${icon('logout', 18)}</button>` });
   page.innerHTML = `
-    <div class="page-head"><div><h1>Prestamistas</h1><p class="muted small">Cada uno ve solo sus datos, con su nombre y su logo</p></div></div>
+    <div class="page-head"><div><h1>Prestamistas</h1><p class="muted small">Tocá uno para entrar a su sistema. Para tus propios préstamos, creá tu negocio con + y entrá.</p></div></div>
     <div class="list" data-list><div class="empty"><div class="spinner" style="margin:auto"></div></div></div>
     <div class="section"><div class="list"><a class="row" href="#" data-pass><div class="avatar" style="border-radius:10px">${icon('lock', 18)}</div><div class="main"><div class="title">Cambiar mi contraseña</div></div></a></div></div>
     <button class="fab" style="bottom:24px" aria-label="Nuevo prestamista">${icon('plus')}</button>`;
@@ -1037,6 +1069,8 @@ async function viewAdmin({ isCurrent }) {
   list.querySelectorAll('[data-t]').forEach((r) => r.addEventListener('click', () => {
     const t = JSON.parse(r.dataset.t);
     sheet(t.name, `
+      ${t.active ? `<button class="btn block" data-enter style="margin-bottom:6px">${icon('loan', 18)} Entrar al sistema</button>
+      <p class="muted tiny" style="margin-bottom:18px">Lo usás como si fueras el dueño. Arriba vas a tener un botón para volver.</p>` : ''}
       <div class="muted small" style="margin-bottom:14px">Usuario del dueño: @${esc(t.owner)}</div>
       <form class="form">
         <div class="field"><label>Nueva contraseña para el dueño</label><input class="input" name="password" type="password" minlength="8" required></div>
@@ -1044,11 +1078,14 @@ async function viewAdmin({ isCurrent }) {
         <button class="btn secondary block" type="submit">Restablecer contraseña</button>
       </form>
       <button class="btn ${t.active ? 'danger' : ''} block" style="margin-top:12px" data-toggle>${t.active ? 'Suspender cuenta' : 'Reactivar cuenta'}</button>
-      <p class="muted tiny" style="margin-top:8px">Suspender impide que entren, pero no borra ningún dato.</p>`, (el, close) => {
+      <p class="muted tiny" style="margin-top:8px">Suspender impide que entren, pero no borra ningún dato.</p>
+      <button class="btn danger block" style="margin-top:22px" data-delete>${icon('trash', 18)} Eliminar prestamista</button>`, (el, close) => {
       handleSubmit(el.querySelector('form'), async (d) => {
         await api(`/admin/tenants/${t.id}/reset-password`, { method: 'POST', body: d });
         close(); toast('Contraseña restablecida');
       });
+      el.querySelector('[data-enter]')?.addEventListener('click', async () => { close(); await enterTenant(t.id); });
+      el.querySelector('[data-delete]').addEventListener('click', () => { close(); deleteTenantSheet(t); });
       el.querySelector('[data-toggle]').addEventListener('click', async () => {
         await api('/admin/tenants/' + t.id, { method: 'PUT', body: { active: !t.active } });
         close(); toast(t.active ? 'Cuenta suspendida' : 'Cuenta reactivada'); router();

@@ -97,17 +97,26 @@ export async function currentUser(env, request) {
   const token = readCookie(request, 'sid');
   if (!token || !/^[0-9a-f]{64}$/.test(token)) return null;
   const now = Math.floor(Date.now() / 1000);
+  const tokenHash = await sha256(token);
   const row = await env.DB.prepare(
-    `SELECT u.id, u.tenant_id, u.username, u.name, u.role, u.active,
+    `SELECT u.id, u.tenant_id, u.username, u.name, u.role, u.active, s.acting_tenant_id,
             t.name AS tenant_name, t.active AS tenant_active, t.currency, t.timezone
        FROM sessions s
        JOIN users u ON u.id = s.user_id
   LEFT JOIN tenants t ON t.id = u.tenant_id
       WHERE s.token_hash = ? AND s.expires_at > ?`,
-  ).bind(await sha256(token), now).first();
+  ).bind(tokenHash, now).first();
   if (!row || !row.active) return null;
   if (row.tenant_id && !row.tenant_active) return null;
-  return { ...row, token };
+  const { acting_tenant_id, ...user } = row;
+  // El administrador entró al sistema de un prestamista: trabaja como dueño de ese negocio.
+  if (user.role === 'super' && acting_tenant_id) {
+    const t = await env.DB.prepare('SELECT id, name, active, currency, timezone FROM tenants WHERE id = ?').bind(acting_tenant_id).first();
+    if (t && t.active) {
+      return { ...user, tenant_id: t.id, tenant_name: t.name, tenant_active: 1, currency: t.currency, timezone: t.timezone, role: 'owner', is_super: true, token, tokenHash };
+    }
+  }
+  return { ...user, is_super: user.role === 'super', token, tokenHash };
 }
 
 export async function logout(env, token) {
