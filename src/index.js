@@ -28,7 +28,7 @@ export default {
         if (!r.public) {
           user = await currentUser(env, request);
           if (!user) throw new HttpError(401, 'Tenés que iniciar sesión');
-          if (r.role === 'super' && user.role !== 'super') throw new HttpError(403, 'No tenés permiso');
+          if (r.role === 'super' && !user.is_super) throw new HttpError(403, 'No tenés permiso');
           if (r.role !== 'super' && user.role === 'super' && !r.any) throw new HttpError(403, 'Esta sección es para prestamistas');
           if (r.role === 'owner' && user.role !== 'owner') throw new HttpError(403, 'Solo el dueño de la cuenta puede hacer esto');
         }
@@ -83,7 +83,7 @@ route('GET', '/api/me', async ({ db, user }) => {
   const tenant = user.tenant_id
     ? await db.prepare('SELECT id, name, logo, currency, timezone, default_interest_mode, default_interest_rate, default_late_rate, whatsapp_on_payment, accent FROM tenants WHERE id = ?').bind(user.tenant_id).first()
     : null;
-  return json({ user: { id: user.id, username: user.username, name: user.name, role: user.role }, tenant });
+  return json({ user: { id: user.id, username: user.username, name: user.name, role: user.role, admin: user.is_super }, tenant });
 }, { any: true });
 
 route('POST', '/api/me/password', async ({ db, request, user, env }) => {
@@ -136,6 +136,45 @@ route('PUT', '/api/admin/tenants/:id', async ({ db, request, params }) => {
   }
   return json({ ok: true });
 }, { role: 'super' });
+
+// Eliminar un prestamista con todos sus datos. No se puede deshacer:
+// hay que escribir el nombre exacto del negocio para confirmar.
+route('DELETE', '/api/admin/tenants/:id', async ({ db, request, params }) => {
+  const body = await readJson(request);
+  const t = mustFind(await db.prepare('SELECT id, name FROM tenants WHERE id = ?').bind(params.id).first(), 'el prestamista');
+  if (String(body.confirm || '').trim().toLowerCase() !== t.name.trim().toLowerCase()) {
+    throw new HttpError(400, 'Escribí el nombre del negocio exactamente igual para confirmar');
+  }
+  const id = t.id;
+  await db.batch([
+    db.prepare('UPDATE sessions SET acting_tenant_id = NULL WHERE acting_tenant_id = ?').bind(id),
+    db.prepare('DELETE FROM payments WHERE tenant_id = ?').bind(id),
+    db.prepare('DELETE FROM installments WHERE tenant_id = ?').bind(id),
+    db.prepare('DELETE FROM collaterals WHERE tenant_id = ?').bind(id),
+    db.prepare('DELETE FROM loans WHERE tenant_id = ?').bind(id),
+    db.prepare('DELETE FROM capital_movements WHERE tenant_id = ?').bind(id),
+    db.prepare('DELETE FROM clients WHERE tenant_id = ?').bind(id),
+    db.prepare('DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE tenant_id = ?)').bind(id),
+    db.prepare('UPDATE payments SET user_id = NULL WHERE user_id IN (SELECT id FROM users WHERE tenant_id = ?)').bind(id),
+    db.prepare('DELETE FROM users WHERE tenant_id = ?').bind(id),
+    db.prepare('DELETE FROM tenants WHERE id = ?').bind(id),
+  ]);
+  return json({ ok: true });
+}, { role: 'super' });
+
+// Entrar al sistema de un prestamista (y volver a la administración).
+route('POST', '/api/admin/tenants/:id/enter', async ({ db, params, user }) => {
+  const t = mustFind(await db.prepare('SELECT id, active FROM tenants WHERE id = ?').bind(params.id).first(), 'el prestamista');
+  if (!t.active) throw new HttpError(400, 'La cuenta está suspendida. Reactivala para entrar.');
+  await db.prepare('UPDATE sessions SET acting_tenant_id = ? WHERE token_hash = ?').bind(t.id, user.tokenHash).run();
+  return json({ ok: true });
+}, { role: 'super' });
+
+route('POST', '/api/admin/exit', async ({ db, user }) => {
+  if (!user.is_super) throw new HttpError(403, 'No tenés permiso');
+  await db.prepare('UPDATE sessions SET acting_tenant_id = NULL WHERE token_hash = ?').bind(user.tokenHash).run();
+  return json({ ok: true });
+}, { any: true });
 
 route('POST', '/api/admin/tenants/:id/reset-password', async ({ db, request, params, env }) => {
   const body = await readJson(request);
