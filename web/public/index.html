@@ -8,7 +8,19 @@
 <meta name="description" content="Cobrix: el sistema para prestamistas. Préstamos, cobros, mora y comprobantes por WhatsApp desde el celular.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:title" content="Cobrix · Sistema para prestamistas"><meta property="og:description" content="Préstamos, cobros, mora y comprobantes por WhatsApp desde el celular. Probalo gratis."><meta property="og:image" content="img/m-panel.webp"><meta name="theme-color" content="#050506">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#050506">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cobrix">
+<meta property="og:url" content="https://cobrix-2jt.pages.dev/">
+<meta property="og:title" content="Cobrix · Tus préstamos, en piloto automático">
+<meta property="og:description" content="Cuotas, cobros, mora y comprobantes por WhatsApp desde el celular. Probalo gratis.">
+<meta property="og:image" content="https://cobrix-2jt.pages.dev/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_AR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://cobrix-2jt.pages.dev/og.jpg">
 <style>
 body{margin:0}img{max-width:100%}
 
@@ -155,6 +167,12 @@ ul.ok{list-style:none;display:grid;gap:11px;font-size:15px;color:var(--ink2)}
 ul.ok li{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:start}
 ul.ok li::before{content:"";width:18px;height:18px;margin-top:3px;border-radius:50%;background:rgba(34,197,94,.15) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234ade80' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/11px no-repeat}
 .plan .btn{margin-top:auto;width:100%}
+.vid{position:relative;max-width:1000px;margin:0 auto;border-radius:26px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 0 140px -40px rgba(34,197,94,.6);background:#000;aspect-ratio:16/9}
+.vid video{display:block;width:100%;height:100%;object-fit:cover}
+.vid .play{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle,rgba(0,0,0,.15),rgba(0,0,0,.45));border:0;cursor:pointer;color:#03140a}
+.vid .play span{display:flex;align-items:center;gap:12px;background:var(--g);font:700 18px Sora,sans-serif;padding:16px 26px 16px 20px;border-radius:999px;box-shadow:0 0 0 8px rgba(34,197,94,.18),0 18px 60px -10px rgba(34,197,94,.8);transition:transform .2s}
+.vid .play:hover span{transform:scale(1.05)}
+.vid .play svg{width:26px;height:26px}
 .faq{max-width:780px;margin:0 auto;display:grid;gap:10px}
 details{border:1px solid var(--line);border-radius:18px;background:var(--bg2);padding:20px 22px}
 summary{font-weight:600;font-size:16.5px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center}
@@ -213,7 +231,7 @@ body{padding-bottom:78px}
 
 <nav><div class="in">
   <a class="logo" href="#inicio"><svg><use href="#lg"/></svg>Cobrix</a>
-  <div class="links"><a href="#como">Cómo funciona</a><a href="#funciones">Funciones</a><a href="#calculo">Calculadora</a><a href="#planes">Planes</a></div>
+  <div class="links"><a href="#video">Video</a><a href="#funciones">Funciones</a><a href="#calculo">Calculadora</a><a href="#planes">Planes</a></div>
   <a class="btn pri cta" href="#">Probar gratis</a>
 </div></nav>
 
@@ -259,6 +277,14 @@ body{padding-bottom:78px}
       <div><b><em>0</em> cuentas</b><span>a mano: cuotas, interés y mora salen solos</span></div>
       <div><b><em>24</em> hs</b><span>desde el celular o la compu, sin instalar nada</span></div>
     </div>
+</div></section>
+
+<section class="band" id="video" style="padding-bottom:0"><div class="in">
+  <div class="head"><h2>Miralo en 30 segundos.</h2></div>
+  <div class="vid">
+    <video id="vd" src="video/cobrix.mp4" poster="video/poster.jpg" playsinline preload="metadata"></video>
+    <button class="play" id="vp" type="button" aria-label="Reproducir video"><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Ver video con sonido</span></button>
+  </div>
 </div></section>
 
 <section class="band" id="como"><div class="in">
@@ -358,6 +384,7 @@ body{padding-bottom:78px}
 <script>
 {
 // WhatsApp de ventas (solo números, con código de país)
+const $v = id => document.getElementById(id);
 const WHATSAPP = '5493865379279';
 const wa = t => 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(t);
 document.querySelectorAll('a.cta').forEach(a => {
@@ -374,6 +401,9 @@ const Q = [
 ];
 document.getElementById('faq').innerHTML = Q.map(([q,a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 
+const vd=$v('vd'), vp=$v('vp');
+vp.onclick=()=>{vp.hidden=true; vd.controls=true; vd.muted=false; vd.play().catch(()=>{});};
+vd.addEventListener('ended',()=>{vp.hidden=false; vd.controls=false; vd.currentTime=0;});
 let tipo = 'tot';
 const $ = id => document.getElementById(id);
 const num = s => parseFloat(String(s).replace(/\./g,'').replace(',', '.')) || 0;
