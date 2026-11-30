@@ -1,6 +1,6 @@
 {
-  "name": "Gestión de Préstamos",
-  "short_name": "Préstamos",
+  "name": "Cobrix",
+  "short_name": "Cobrix",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#fafafa",

@@ -1,4 +1,4 @@
-# Gestión de Préstamos
+# Cobrix
 
 Sistema web para prestamistas. Cada prestamista que compra el sistema entra con su usuario y contraseña, ve **su propio nombre y logo**, y **solo ve sus datos**.
 
