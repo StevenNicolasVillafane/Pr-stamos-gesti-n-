@@ -1,7 +1,7 @@
 // Aplicación: rutas, estructura de pantalla y todas las vistas.
 import {
   state, api, esc, fmtMoney, fmtDate, relDays, FREQ, STATE_LABEL, COLLATERAL_LABEL, initials, avatar, pill,
-  todayISO, waLink, icon, toast, sheet, confirmSheet, handleSubmit, photoPicker, photoField, parseAmount,
+  todayISO, waLink, icon, toast, sheet, confirmSheet, handleSubmit, photoPicker, photoField, parseAmount, ACCENTS, applyAccent,
 } from './lib.js';
 
 const app = document.getElementById('app');
@@ -83,8 +83,9 @@ router();
 /* ───────────── Marca del prestamista ───────────── */
 function rememberBrand() {
   if (!state.tenant) return;
-  try { localStorage.setItem(BRAND_KEY, JSON.stringify({ name: state.tenant.name, logo: state.tenant.logo })); } catch { /* sin almacenamiento */ }
+  try { localStorage.setItem(BRAND_KEY, JSON.stringify({ name: state.tenant.name, logo: state.tenant.logo, accent: state.tenant.accent })); } catch { /* sin almacenamiento */ }
   document.title = state.tenant.name;
+  applyAccent(state.tenant.accent);
 }
 function lastBrand() {
   try { return JSON.parse(localStorage.getItem(BRAND_KEY) || 'null'); } catch { return null; }
@@ -109,6 +110,7 @@ function shell({ title, back, action } = {}) {
   const isActive = (p) => (p === '/' ? section === '/' : section === p) ? 'active' : '';
   const t = state.tenant;
   const super_ = state.me?.role === 'super';
+  applyAccent(t?.accent);
   const name = super_ ? 'Administración' : t?.name || '';
   const nav = super_ ? [['/admin', 'Prestamistas', 'building']] : NAV;
   const side = super_ ? nav : [...NAV.slice(0, 4), ...SIDE_EXTRA, ['/mas', 'Configuración', 'gear']];
@@ -175,6 +177,7 @@ function authLayout(inner) {
 async function viewLogin() {
   if (state.me) return go('/');
   const b = lastBrand();
+  applyAccent(b?.accent);
   authLayout(`
     <div class="auth-logo">${b ? brandMark(b.name, b.logo) : icon('trend', 26)}</div>
     <h1>${b ? esc(b.name) : 'Bienvenido'}</h1>
@@ -252,8 +255,8 @@ async function viewDashboard({ isCurrent }) {
         <div class="kpis">
           <a href="#/prestamos?estado=en_mora" class="card kpi late"><div class="label">${icon('alert', 14)} En mora</div><div class="v num">${fmtMoney(d.overdue.amount)}</div><div class="sub">${d.overdue.clients} ${d.overdue.clients === 1 ? 'cliente' : 'clientes'}</div></a>
           <div class="card kpi"><div class="label">A cobrar hoy</div><div class="v num">${fmtMoney(d.today_stats.to_collect)}</div><div class="sub">${d.today_stats.to_collect_count} ${d.today_stats.to_collect_count === 1 ? 'cuota' : 'cuotas'}</div></div>
-          <a href="#/cobros" class="card kpi"><div class="label">Cobrado hoy</div><div class="v num">${fmtMoney(d.today_stats.collected)}</div><div class="sub">${d.today_stats.collected_count} ${d.today_stats.collected_count === 1 ? 'pago' : 'pagos'}</div></a>
-          <div class="card kpi"><div class="label">Ganancia del mes</div><div class="v num">${fmtMoney(d.month.profit)}</div><div class="sub">Cobrado: ${fmtMoney(d.month.collected)}</div></div>
+          <a href="#/cobros" class="card kpi good"><div class="label">Cobrado hoy</div><div class="v num">${fmtMoney(d.today_stats.collected)}</div><div class="sub">${d.today_stats.collected_count} ${d.today_stats.collected_count === 1 ? 'pago' : 'pagos'}</div></a>
+          <div class="card kpi good"><div class="label">Ganancia del mes</div><div class="v num">${fmtMoney(d.month.profit)}</div><div class="sub">Cobrado: ${fmtMoney(d.month.collected)}</div></div>
         </div>
         <div class="card quick">
           <a href="#/prestamos/nuevo"><span class="ic">${icon('plus')}</span>Préstamo</a>
@@ -890,6 +893,10 @@ async function viewMore({ isCurrent }) {
       <form class="form card pad" data-tenant>
         <div data-logo>${photoField('Logo', 'Se muestra arriba y al ingresar')}</div>
         <div class="field"><label>Nombre del negocio</label><input class="input" name="name" value="${esc(state.tenant.name)}" required></div>
+        <div class="field"><label>Color de tu marca</label>
+          <div class="swatches">${Object.entries(ACCENTS).map(([k, a]) => `<button type="button" class="swatch ${k === (state.tenant.accent || 'verde') ? 'active' : ''}" data-accent="${k}"><span style="background:${a.accent}"></span>${a.name}</button>`).join('')}</div>
+          <input type="hidden" name="accent" value="${esc(state.tenant.accent || 'verde')}">
+          <span class="hint">Se usa en botones y en lo que está al día. La base siempre queda en negro y blanco.</span></div>
         <div class="error-box hidden"></div>
         <button class="btn" type="submit">Guardar</button>
       </form></div>
@@ -921,10 +928,17 @@ async function viewMore({ isCurrent }) {
   page.querySelector('[data-pass]').addEventListener('click', (e) => { e.preventDefault(); passwordSheet(); });
   if (!owner) return;
   const getLogo = photoPicker(page.querySelector('[data-logo] .photo-pick'), { initial: state.tenant.logo, max: 256, type: 'image/png' });
+  const tenantForm = page.querySelector('[data-tenant]');
+  page.querySelectorAll('[data-accent]').forEach((b) => b.addEventListener('click', () => {
+    page.querySelectorAll('[data-accent]').forEach((x) => x.classList.toggle('active', x === b));
+    tenantForm.elements.accent.value = b.dataset.accent;
+    applyAccent(b.dataset.accent); // vista previa al instante
+  }));
   handleSubmit(page.querySelector('[data-tenant]'), async (d) => {
     const logo = getLogo();
-    await api('/tenant', { method: 'PUT', body: { name: d.name, ...(logo !== undefined ? { logo } : {}) } });
+    await api('/tenant', { method: 'PUT', body: { name: d.name, accent: d.accent, ...(logo !== undefined ? { logo } : {}) } });
     state.tenant.name = d.name;
+    state.tenant.accent = d.accent;
     if (logo !== undefined) state.tenant.logo = logo;
     rememberBrand();
     toast('Datos del negocio guardados');

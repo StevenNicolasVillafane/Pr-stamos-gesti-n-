@@ -79,7 +79,7 @@ route('POST', '/api/logout', async ({ env, request, user }) => {
 
 route('GET', '/api/me', async ({ db, user }) => {
   const tenant = user.tenant_id
-    ? await db.prepare('SELECT id, name, logo, currency, timezone, default_interest_mode, default_interest_rate, default_late_rate, whatsapp_on_payment FROM tenants WHERE id = ?').bind(user.tenant_id).first()
+    ? await db.prepare('SELECT id, name, logo, currency, timezone, default_interest_mode, default_interest_rate, default_late_rate, whatsapp_on_payment, accent FROM tenants WHERE id = ?').bind(user.tenant_id).first()
     : null;
   return json({ user: { id: user.id, username: user.username, name: user.name, role: user.role }, tenant });
 }, { any: true });
@@ -158,8 +158,10 @@ route('PUT', '/api/tenant', async ({ db, request, tid }) => {
   const rate = body.default_interest_rate === undefined ? cur.default_interest_rate : percent(body.default_interest_rate, 'interés');
   const late = body.default_late_rate === undefined ? cur.default_late_rate : percent(body.default_late_rate, 'recargo por mora', 100);
   const wa = body.whatsapp_on_payment === undefined ? cur.whatsapp_on_payment : body.whatsapp_on_payment ? 1 : 0;
-  await db.prepare(`UPDATE tenants SET name = ?, logo = ?, default_interest_mode = ?, default_interest_rate = ?, default_late_rate = ?, whatsapp_on_payment = ? WHERE id = ?`)
-    .bind(name, logo === undefined ? cur.logo : logo, mode, rate, late, wa, tid).run();
+  const accent = body.accent === undefined ? cur.accent : ACCENTS.includes(body.accent) ? body.accent : null;
+  if (!accent) throw new HttpError(400, 'Color no válido');
+  await db.prepare(`UPDATE tenants SET name = ?, logo = ?, default_interest_mode = ?, default_interest_rate = ?, default_late_rate = ?, whatsapp_on_payment = ?, accent = ? WHERE id = ?`)
+    .bind(name, logo === undefined ? cur.logo : logo, mode, rate, late, wa, accent, tid).run();
   return json({ ok: true });
 }, { role: 'owner' });
 
@@ -248,6 +250,8 @@ route('GET', '/api/dashboard', async ({ db, tid, today: t }) => {
     late: late.sort((a, b) => b.days_late - a.days_late).slice(0, 10).map(slimLoan),
   });
 });
+
+const ACCENTS = ['verde', 'azul', 'petroleo', 'dorado', 'grafito'];
 
 function interestMode(v) {
   if (v !== 'total' && v !== 'per_period') throw new HttpError(400, 'Elegí cómo se calcula el interés');

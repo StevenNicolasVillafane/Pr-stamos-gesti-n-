@@ -13,6 +13,7 @@ Sistema web para prestamistas. Cada prestamista que compra el sistema entra con 
 - **Cobros**: registro de todos los pagos, por día, semana o mes.
 - **Panel**: los números importantes de un vistazo.
 - **Usuarios**: el dueño puede crear cobradores. Los cobradores cargan clientes, préstamos y pagos, pero no pueden borrar pagos ni tocar el capital.
+- **Color de marca**: cada prestamista elige su color de acento (verde, azul marino, petróleo, dorado o grafito). La base siempre es negra y blanca.
 - **Administración** (para vos): dar de alta prestamistas nuevos, suspenderlos y restablecer su contraseña.
 
 ## Cómo se calculan los números

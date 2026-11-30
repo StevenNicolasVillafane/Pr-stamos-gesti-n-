@@ -252,3 +252,20 @@ export function parseAmount(v) {
   const n = Number(s);
   return Number.isFinite(n) ? n : NaN;
 }
+
+/* ───── Color de acento de cada prestamista ───── */
+export const ACCENTS = {
+  verde: { name: 'Verde', accent: '#166534', soft: '#edf5ef', line: '#cfe3d4' },
+  azul: { name: 'Azul marino', accent: '#1e3a5f', soft: '#edf1f6', line: '#cfd9e6' },
+  petroleo: { name: 'Petróleo', accent: '#115e59', soft: '#ebf4f3', line: '#cce2df' },
+  dorado: { name: 'Dorado', accent: '#8a6a1c', soft: '#f7f2e6', line: '#e8dcbc' },
+  grafito: { name: 'Grafito', accent: '#18181b', soft: '#f0f0ef', line: '#dcdcda' },
+};
+export function applyAccent(key) {
+  const a = ACCENTS[key] || ACCENTS.verde;
+  const r = document.documentElement.style;
+  r.setProperty('--accent', a.accent);
+  r.setProperty('--accent-soft', a.soft);
+  r.setProperty('--accent-line', a.line);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#0a0a0a');
+}
