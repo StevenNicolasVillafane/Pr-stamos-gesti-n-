@@ -1,0 +1,8 @@
+# Web de presentación de Cobrix. Es un sitio APARTE del sistema (Worker "gestion-prestamos").
+# Se publica como su propio Worker, sin base de datos.
+name = "cobrix-web"
+compatibility_date = "2025-09-01"
+
+[assets]
+directory = "./public"
+not_found_handling = "404-page"
