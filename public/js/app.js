@@ -117,17 +117,17 @@ function shell({ title, back, action } = {}) {
   app.innerHTML = `
     <div class="shell">
       <aside class="side-nav">
-        <div class="brand"><div class="brand-logo">${brandMark(name, t?.logo)}</div><div class="brand-name">${esc(name)}</div></div>
+        <div class="brand" ${super_ ? 'data-admin-menu role="button" tabindex="0"' : ''}><div class="brand-logo">${brandMark(name, t?.logo)}</div><div class="brand-name">${esc(name)}</div>${super_ ? icon('chevron-down', 16) : ''}</div>
         ${side.map(([p, l, i]) => `<a href="#${p}" class="${isActive(p)}">${icon(i)}${l}</a>`).join('')}
         <div class="spacer"></div>
         <div class="user">${esc(state.me?.name)}<br><a href="#" data-logout style="padding:6px 0;color:inherit">${icon('logout')} Salir</a></div>
       </aside>
       <div>
-        ${state.me?.admin && !super_ ? `<div class="admin-bar">${icon('building', 15)}<span>Estás en <b>${esc(t?.name || '')}</b> como administrador</span><button data-exit>Volver a administración</button></div>` : ''}
+        ${state.me?.admin && !super_ ? `<div class="admin-bar">${icon('building', 15)}<span>${state.me.own ? 'Tu sistema' : `Estás en <b>${esc(t?.name || '')}</b> como administrador`}</span><button data-exit>Volver a administración</button></div>` : ''}
         <header class="topbar">
           ${back ? `<button class="back-btn" data-back aria-label="Volver">${icon('back', 18)}</button>` : ''}
-          <div class="brand" ${back ? 'style="visibility:visible"' : ''}>
-            ${back ? `<div class="brand-name">${esc(title || '')}</div>` : `<div class="brand-logo">${brandMark(name, t?.logo)}</div><div class="brand-name">${esc(name)}</div>`}
+          <div class="brand" ${back ? 'style="visibility:visible"' : ''} ${super_ && !back ? 'data-admin-menu role="button" tabindex="0"' : ''}>
+            ${back ? `<div class="brand-name">${esc(title || '')}</div>` : `<div class="brand-logo">${brandMark(name, t?.logo)}</div><div class="brand-name">${esc(name)}</div>${super_ ? icon('chevron-down', 16) : ''}`}
           </div>
           ${action || ''}
         </header>
@@ -140,6 +140,7 @@ function shell({ title, back, action } = {}) {
   });
   app.querySelector('[data-logout]')?.addEventListener('click', (e) => { e.preventDefault(); doLogout(); });
   app.querySelector('[data-exit]')?.addEventListener('click', exitToAdmin);
+  app.querySelectorAll('[data-admin-menu]').forEach((b) => b.addEventListener('click', adminMenu));
   return app.querySelector('.page');
 }
 
@@ -149,6 +150,22 @@ async function enterTenant(id) {
   state.me = null;
   state.tenant = null;
   if (location.hash === '#/') router(); else go('/');
+}
+async function openMySystem() {
+  await api('/admin/my-system', { method: 'POST' });
+  state.me = null;
+  state.tenant = null;
+  if (location.hash === '#/') router(); else go('/');
+}
+function adminMenu() {
+  sheet('Administración', `
+    <div class="list">
+      <a class="row" href="#" data-my><div class="avatar" style="border-radius:10px">${icon('home', 18)}</div><div class="main"><div class="title">Ver sistema</div><div class="sub">Tu propio sistema de préstamos</div></div></a>
+      <a class="row" href="#" data-out><div class="avatar" style="border-radius:10px">${icon('logout', 18)}</div><div class="main"><div class="title">Salir</div></div></a>
+    </div>`, (el, close) => {
+    el.querySelector('[data-my]').addEventListener('click', async (e) => { e.preventDefault(); close(); await openMySystem(); });
+    el.querySelector('[data-out]').addEventListener('click', (e) => { e.preventDefault(); close(); doLogout(); });
+  });
 }
 async function exitToAdmin() {
   await api('/admin/exit', { method: 'POST' }).catch(() => {});
@@ -1051,7 +1068,7 @@ function deleteTenantSheet(t) {
 async function viewAdmin({ isCurrent }) {
   const page = shell({ action: `<button class="back-btn" data-out aria-label="Salir">${icon('logout', 18)}</button>` });
   page.innerHTML = `
-    <div class="page-head"><div><h1>Prestamistas</h1><p class="muted small">Tocá uno para entrar a su sistema. Para tus propios préstamos, creá tu negocio con + y entrá.</p></div></div>
+    <div class="page-head"><div><h1>Prestamistas</h1><p class="muted small">Tocá uno para entrar a su sistema. Para tus propios préstamos, tocá "Administración" arriba y elegí "Ver sistema".</p></div></div>
     <div class="list" data-list><div class="empty"><div class="spinner" style="margin:auto"></div></div></div>
     <div class="section"><div class="list"><a class="row" href="#" data-pass><div class="avatar" style="border-radius:10px">${icon('lock', 18)}</div><div class="main"><div class="title">Cambiar mi contraseña</div></div></a></div></div>
     <button class="fab" style="bottom:24px" aria-label="Nuevo prestamista">${icon('plus')}</button>`;

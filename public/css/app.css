@@ -312,3 +312,5 @@ textarea.input { height: auto; min-height: 88px; padding: 12px 14px; resize: ver
 .admin-bar svg { flex: none; opacity: .7; }
 .admin-bar span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-bar button { flex: none; border: 1px solid rgba(255,255,255,.25); background: transparent; color: #fff; border-radius: 999px; padding: 5px 12px; font: inherit; font-weight: 600; cursor: pointer; }
+[data-admin-menu] { cursor: pointer; }
+[data-admin-menu] > svg { flex: none; opacity: .6; margin-left: -4px; }

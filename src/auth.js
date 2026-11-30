@@ -99,7 +99,7 @@ export async function currentUser(env, request) {
   const now = Math.floor(Date.now() / 1000);
   const tokenHash = await sha256(token);
   const row = await env.DB.prepare(
-    `SELECT u.id, u.tenant_id, u.username, u.name, u.role, u.active, s.acting_tenant_id,
+    `SELECT u.id, u.tenant_id, u.username, u.name, u.role, u.active, u.home_tenant_id, s.acting_tenant_id,
             t.name AS tenant_name, t.active AS tenant_active, t.currency, t.timezone
        FROM sessions s
        JOIN users u ON u.id = s.user_id
