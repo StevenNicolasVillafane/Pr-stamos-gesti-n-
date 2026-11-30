@@ -57,4 +57,6 @@ Abrí http://localhost:8787, creá tu usuario administrador con la clave de inst
 
 Desde ahí, cada cambio que se une a la rama `main` se publica solo.
 
+**Estado actual:** el Worker `gestion-prestamos` está conectado a este repositorio (Settings → Builds, rama `main`) desde el 30/11/2026, así que cada cambio unido a `main` se publica automáticamente.
+
 **Por terminal** (alternativa): `npx wrangler login`, `npx wrangler deploy` y `npx wrangler secret put SETUP_KEY`.
