@@ -1,0 +1,51 @@
+# Gestión de Préstamos
+
+Sistema web para prestamistas. Cada prestamista que compra el sistema entra con su usuario y contraseña, ve **su propio nombre y logo**, y **solo ve sus datos**.
+
+## Qué hace
+
+- **Clientes**: nombre, DNI, teléfono, dirección, foto y notas. Botones para llamar o escribir por WhatsApp.
+- **Capital**: lo que cargaste para prestar, lo disponible y lo que está en la calle.
+- **Préstamos** diarios, semanales o mensuales, con interés, cantidad de cuotas y fechas. En los diarios se puede elegir no cobrar los domingos.
+- **Mora**: quién está al día, quién está atrasado, cuánto debe y cuántos días de atraso tiene.
+- **Empeños**: qué dejó cada cliente como garantía (con foto y valor), y si está en guarda, devuelto o vendido.
+- **Cobros**: registro de todos los pagos, por día, semana o mes.
+- **Panel**: los números importantes de un vistazo.
+- **Usuarios**: el dueño puede crear cobradores. Los cobradores cargan clientes, préstamos y pagos, pero no pueden borrar pagos ni tocar el capital.
+- **Administración** (para vos): dar de alta prestamistas nuevos, suspenderlos y restablecer su contraseña.
+
+## Cómo se calculan los números
+
+- **Interés**: es el porcentaje total del préstamo. Ejemplo: prestás $100.000 al 20% → se cobra $120.000 en total, dividido en cuotas iguales.
+- **Primera cuota**: vence un período después de la fecha del préstamo (un día, una semana o un mes).
+- **Pagos**: cada pago se aplica a la cuota más vieja que falte pagar. Se aceptan pagos parciales.
+- **En mora**: el cliente tiene alguna cuota con fecha vencida que no pagó completa.
+- **Capital disponible** = lo que ingresaste − lo que retiraste − lo que prestaste + lo que cobraste.
+- **En la calle** = la parte del capital prestado que todavía no volvió (sin contar intereses).
+
+## Cómo está armado (técnico)
+
+- `src/` – el servidor (Cloudflare Worker): login, permisos y toda la lógica.
+- `public/` – las pantallas (HTML, CSS y JavaScript, sin dependencias).
+- `migrations/` – la estructura de la base de datos D1.
+- Contraseñas guardadas con PBKDF2 (nunca en texto). Sesiones con cookie segura. Bloqueo después de 8 intentos fallidos.
+- Cada tabla tiene `tenant_id` y cada consulta filtra por el prestamista de la sesión.
+
+## Probarlo en tu computadora
+
+```bash
+npm install
+echo 'SETUP_KEY="una-clave-secreta"' > .dev.vars
+npm run db:local
+npm run dev
+```
+
+Abrí http://localhost:8787, creá tu usuario administrador con la clave de instalación, creá un prestamista y entrá con él. En el panel vas a ver el botón **"Datos de ejemplo"** para cargar clientes y préstamos de prueba.
+
+## Publicarlo en Cloudflare (una sola vez)
+
+1. `npx wrangler d1 create prestamos-db` y copiar el `database_id` que muestra en `wrangler.toml`.
+2. `npm run db:remote` para crear las tablas.
+3. `npx wrangler secret put SETUP_KEY` y escribir una clave secreta.
+4. `npm run deploy`.
+5. Entrar a la dirección que te da Cloudflare: la primera vez te pide la clave de instalación para crear tu usuario administrador.
