@@ -5,184 +5,171 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cobrix · Sistema para prestamistas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Cobrix: sistema para prestamistas. Clientes, cuotas, cobros, mora y empeños desde el celular, con tu marca. Probalo gratis.">
+<meta name="description" content="Cobrix: el sistema para prestamistas. Préstamos, cobros, mora y comprobantes por WhatsApp desde el celular.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet">
-<link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:title" content="Cobrix · Sistema para prestamistas"><meta property="og:description" content="Clientes, cuotas, cobros, mora y empeños desde el celular, con tu marca. Probalo gratis."><meta property="og:image" content="img/m-panel.webp"><meta name="theme-color" content="#0a0a0a">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:title" content="Cobrix · Sistema para prestamistas"><meta property="og:description" content="Préstamos, cobros, mora y comprobantes por WhatsApp desde el celular. Probalo gratis."><meta property="og:image" content="img/m-panel.webp"><meta name="theme-color" content="#050506">
 <style>
 body{margin:0}img{max-width:100%}
 
-/* VOICE occasion, sobrio: fintech seria para prestamistas
-   IDEA el propio producto: la app en el celular y el comprobante de WhatsApp que recibe el cliente
-   PICTURE celular con el panel real + segundo celular con el cobro + burbuja de WhatsApp flotando
-   COLOUR negro #0a0a0a, blanco, grises cálidos, verde oscuro #166534 y verde vivo #22c55e solo para marcar
-   TYPE Inter Tight 800 titulares + Inter
-   LAYOUT laptop: título a la izquierda, celulares a la derecha sobre banda negra; celular: título, celulares, botones */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0c0d);--alt:light-dark(#f4f4f3,#151517);--card:light-dark(#ffffff,#1a1a1c);--ink:light-dark(#0a0a0a,#f4f4f5);--ink2:light-dark(#3f3f46,#d4d4d8);--mut:light-dark(#6b6b73,#a1a1aa);--line:light-dark(#e6e5e3,#2a2a2e);--g:light-dark(#166534,#4ade80);--g2:#22c55e;--soft:light-dark(#edf5ef,#13251a);--red:light-dark(#9f1d1d,#f87171);--redsoft:light-dark(#f6e9e9,#2a1515)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE occasion, fintech futurista y seria
+   IDEA una consola de control: la app real flotando sobre una grilla con luz verde, datos vivos alrededor
+   PICTURE celular con el panel real + tarjetas de vidrio con capital, mora y el comprobante de WhatsApp
+   COLOUR negro profundo #050506, blanco, verde #22c55e con brillo, grises fríos
+   TYPE Sora 700-800 titulares + Inter
+   LAYOUT laptop: título izquierda, celular con tarjetas a la derecha; celular: título, botones, celular */
+:root{color-scheme:dark;--bg:#050506;--bg2:#0b0c0e;--card:rgba(255,255,255,.035);--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--ink:#f5f6f7;--ink2:#c9ccd1;--mut:#8b9099;--g:#22c55e;--g2:#4ade80;--gd:#166534;--red:#f87171}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-.band{padding-block:clamp(56px,7vw,104px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.in{max-width:1180px;margin:0 auto}
-.alt{background:var(--alt)}
-.dark{background:#0a0a0a;color:#f4f4f5;--ink:#f4f4f5;--ink2:#d4d4d8;--mut:#a1a1aa;--line:#26262a;--card:#141416;--g:#4ade80}
-h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:800;letter-spacing:-.03em;line-height:1.04}
-h1{font-size:clamp(40px,6.2vw,72px)}
-h2{font-size:clamp(30px,4.2vw,48px);max-width:18ch}
-h3{font-size:18px;font-weight:650;letter-spacing:-.01em;line-height:1.3}
-.lead{font-size:clamp(17px,1.6vw,19px);color:var(--mut);margin-top:18px;max-width:56ch}
-.head{display:grid;gap:4px;margin-bottom:clamp(32px,4vw,52px)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 24px;border-radius:14px;font-weight:650;font-size:16px;text-decoration:none;transition:transform .15s,background .15s;white-space:nowrap}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.band{position:relative;padding-block:clamp(64px,8vw,120px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1160px;margin:0 auto;position:relative}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;letter-spacing:-.035em}
+h1{font-size:clamp(42px,6.6vw,80px);line-height:1.02;font-weight:800}
+h2{font-size:clamp(32px,4.4vw,52px);line-height:1.06;font-weight:750}
+h3{font-size:19px;font-weight:650;letter-spacing:-.02em;line-height:1.3}
+.grad{background:linear-gradient(100deg,#fff 10%,var(--g2) 60%,#86efac);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--mut);margin-top:20px;max-width:46ch;line-height:1.55}
+.head{text-align:center;display:grid;justify-items:center;margin-bottom:clamp(36px,5vw,60px)}
+.head .lead{margin-inline:auto}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;color:var(--ink2);border:1px solid var(--line2);background:rgba(255,255,255,.04);border-radius:999px;padding:6px 14px 6px 10px;margin-bottom:22px}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 12px var(--g)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 26px;border-radius:14px;font-weight:600;font-size:16px;transition:transform .15s,box-shadow .2s,background .2s;white-space:nowrap}
 .btn:active{transform:scale(.98)}
-.btn.pri{background:#166534;color:#fff}.btn.pri:hover{background:#14532d}
-.btn.sec{border:1.5px solid var(--line);color:var(--ink)}.btn.sec:hover{border-color:var(--mut)}
 .btn svg{width:20px;height:20px}
-/* nav */
-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,#0a0a0a 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#0a0a0a;z-index:21}
-nav .in{display:flex;align-items:center;gap:28px;height:64px}
-.logo{display:flex;align-items:center;gap:10px;font-family:"Inter Tight",Inter,sans-serif;font-weight:800;font-size:22px;letter-spacing:-.03em;text-decoration:none}
-.logo svg{width:30px;height:30px}
-nav .links{display:flex;gap:24px;margin-left:auto;font-size:15px;color:#d4d4d8}
-nav .links a{text-decoration:none}nav .links a:hover{color:#fff}
-nav .btn{height:40px;padding:0 16px;font-size:15px;border-radius:11px}
-/* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:48px;align-items:center}
-.hero .lead{color:#a1a1aa}
-.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-.dark .btn.sec{border-color:#3a3a40;color:#fff}
-.chips{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:28px;font-size:14px;color:#a1a1aa}
-.chips span{display:flex;align-items:center;gap:8px}
-.chips span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--g2)}
-.stage{position:relative;height:600px}
-.phone{position:absolute;width:270px;border-radius:40px;background:#18181b;padding:9px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7),inset 0 0 0 1.5px #2e2e33}
-.phone img{display:block;width:100%;border-radius:32px;aspect-ratio:585/996}
-.stage .p1{left:4%;top:0;z-index:2}
-.stage .p2{right:0;top:84px;width:240px;opacity:.96}
-.bubble{position:absolute;z-index:3;left:44%;bottom:14px;width:262px;background:#dcf8c6;color:#111;border-radius:14px 4px 14px 14px;padding:14px 16px 10px;font-size:13.5px;line-height:1.5;box-shadow:0 18px 40px -12px rgba(0,0,0,.6)}
-.bubble b{display:block;font-size:14px}
-.bubble small{display:block;text-align:right;color:#5b7a5b;font-size:11.5px;margin-top:4px}
-/* numbers */
-.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;border-top:1px solid #26262a;margin-top:clamp(48px,6vw,80px);padding-top:32px}
-.nums div{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
-.nums b{font-family:"Inter Tight",sans-serif;font-size:52px;font-weight:800;line-height:1;color:var(--g2)}
-.nums span{color:#a1a1aa;font-size:15px;line-height:1.4}
-/* problema */
-.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,3vw,34px)}
-.box h3{margin-bottom:18px}
-ul.l{list-style:none;display:grid;gap:14px}
-ul.l li{display:grid;grid-template-columns:24px 1fr;gap:12px;color:var(--ink2);line-height:1.45}
-ul.l li::before{content:"";width:22px;height:22px;border-radius:50%;margin-top:1px;background:var(--g) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/13px no-repeat}
-:root[data-theme=dark] ul.l li::before,.dark ul.l li::before{background-color:#166534}
-ul.x li::before{background:var(--redsoft);content:"×";color:var(--red);font-weight:700;display:grid;place-items:center;font-size:15px}
-ul.x li{color:var(--mut)}
-.box.good{border-color:color-mix(in srgb,var(--g) 40%,var(--line))}
-/* features */
-.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.f{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
-.f .ic{width:44px;height:44px;border-radius:13px;background:var(--soft);color:var(--g);display:grid;place-items:center;margin-bottom:16px}
-.f .ic svg{width:22px;height:22px}
-.f p{color:var(--mut);margin-top:6px;font-size:15px}
-/* split sections */
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}
-.split.rev .media{order:-1}
-.media{display:flex;justify-content:center;gap:20px}
-.media .phone{position:relative}
-.steps{display:grid;gap:0;margin-top:28px}
-.st{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:18px 0;border-top:1px solid var(--line)}
-.st:first-child{border-top:0}
-.st i{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);font-style:normal;font-weight:700;display:grid;place-items:center}
-.st p{color:var(--mut);margin-top:3px}
-/* calculadora */
-.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden}
-.calc form{padding:clamp(22px,3vw,34px);display:grid;gap:18px;align-content:start}
-.calc label{display:grid;gap:7px;font-size:14px;font-weight:600;color:var(--ink2)}
-.calc input,.calc select{font:500 16px Inter,sans-serif;height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);color:var(--ink);width:100%}
+.pri{background:var(--g);color:#03140a;box-shadow:0 0 0 1px rgba(74,222,128,.5),0 10px 40px -8px rgba(34,197,94,.55)}
+.pri:hover{background:var(--g2);box-shadow:0 0 0 1px rgba(74,222,128,.7),0 12px 50px -6px rgba(34,197,94,.75)}
+.ghost{border:1px solid var(--line2);color:var(--ink);background:rgba(255,255,255,.03)}
+.ghost:hover{background:rgba(255,255,255,.07)}
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 70% 60% at 60% 35%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 70% 60% at 60% 35%,#000 20%,transparent 75%);opacity:.7;pointer-events:none}
+.glow{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(5,5,6,.72);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid var(--line);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:21}
+nav .in{display:flex;align-items:center;gap:32px;height:66px}
+.logo{display:flex;align-items:center;gap:10px;font-family:Sora,sans-serif;font-weight:700;font-size:21px;letter-spacing:-.04em}
+.logo svg{width:28px;height:28px}
+nav .links{display:flex;gap:28px;margin-left:auto;font-size:15px;color:var(--mut)}
+nav .links a:hover{color:var(--ink)}
+nav .btn{height:42px;padding:0 18px;font-size:15px;border-radius:12px}
+.hero{padding-top:clamp(48px,7vw,96px);overflow:hidden}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+.trust{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:30px;font-size:14.5px;color:var(--mut)}
+.trust span{display:flex;align-items:center;gap:8px}
+.trust svg{width:17px;height:17px;color:var(--g)}
+.stage{position:relative;height:620px}
+.phone{position:absolute;left:50%;top:10px;translate:-50% 0;width:286px;border-radius:44px;padding:10px;background:linear-gradient(160deg,#2a2d33,#0d0e10 45%,#1c1e22);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 50px 100px -30px rgba(0,0,0,.9),0 0 120px -30px rgba(34,197,94,.45)}
+.phone img{display:block;width:100%;border-radius:35px;aspect-ratio:585/996}
+.glass{position:absolute;z-index:3;background:rgba(18,20,22,.62);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line2);border-radius:18px;padding:14px 16px;box-shadow:0 24px 50px -20px rgba(0,0,0,.8);animation:float 6s ease-in-out infinite}
+.glass .k{font-size:12.5px;color:var(--mut)}
+.glass .v{font-family:Sora,sans-serif;font-weight:700;font-size:22px;letter-spacing:-.03em;white-space:nowrap}
+.glass .s{font-size:12.5px;color:var(--g2)}
+.g1{left:0;top:90px}
+.g2{right:0;top:250px;animation-delay:-2s}
+.g2 .v{color:var(--red)}
+.wa{right:4%;bottom:26px;width:250px;background:rgba(17,40,26,.78);border-color:rgba(74,222,128,.3);font-size:13px;line-height:1.5;color:#dcfce7;animation-delay:-4s}
+.wa b{display:flex;align-items:center;gap:8px;color:#fff;font-size:13.5px;margin-bottom:4px}
+.wa b svg{width:16px;height:16px;color:var(--g2)}
+.wa small{display:block;text-align:right;color:#86efac;font-size:11px;margin-top:2px}
+@keyframes float{50%{transform:translateY(-8px)}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:22px;background:var(--card);margin-top:clamp(40px,6vw,72px)}
+.stats div{padding:24px 26px;border-left:1px solid var(--line)}
+.stats div:first-child{border-left:0}
+.stats b{display:block;font-family:Sora,sans-serif;font-size:clamp(28px,3.2vw,38px);font-weight:700;letter-spacing:-.04em;line-height:1.1}
+.stats b em{font-style:normal;color:var(--g2)}
+.stats span{color:var(--mut);font-size:14.5px;line-height:1.4;display:block;margin-top:6px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.step{position:relative;border:1px solid var(--line);border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));padding:28px;overflow:hidden}
+.step .n{font-family:Sora,sans-serif;font-size:14px;font-weight:600;color:var(--g2);border:1px solid rgba(74,222,128,.35);background:rgba(34,197,94,.08);width:36px;height:36px;border-radius:11px;display:grid;place-items:center;margin-bottom:22px}
+.step p{color:var(--mut);margin-top:8px}
+.step::after{content:"";position:absolute;right:-60px;top:-60px;width:160px;height:160px;border-radius:50%;background:radial-gradient(rgba(34,197,94,.18),transparent 70%)}
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.tile{position:relative;border:1px solid var(--line);border-radius:24px;background:var(--bg2);overflow:hidden;padding:28px;display:flex;flex-direction:column;gap:8px}
+.tile p{color:var(--mut);font-size:15.5px}
+.w3{grid-column:span 3}.w2{grid-column:span 2}.w4{grid-column:span 4}
+.shot{margin:18px -28px -28px;height:260px;overflow:hidden;mask-image:linear-gradient(#000 65%,transparent);-webkit-mask-image:linear-gradient(#000 65%,transparent)}
+.shot img{display:block;width:min(300px,78%);margin:0 auto;border-radius:22px 22px 0 0;border:1px solid var(--line2);border-bottom:0}
+.shot.wide img{width:92%;border-radius:12px 12px 0 0}
+.ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;color:var(--g2);background:rgba(34,197,94,.1);border:1px solid rgba(74,222,128,.25);margin-bottom:10px}
+.ic svg{width:22px;height:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:14px}
+.chips span{font-size:13.5px;border:1px solid var(--line2);border-radius:999px;padding:5px 12px;color:var(--ink2)}
+.sw{display:flex;gap:8px;margin-top:auto;padding-top:14px}
+.sw i{width:30px;height:30px;border-radius:9px;border:1px solid var(--line2)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--line2);border-radius:28px;overflow:hidden;background:var(--bg2);box-shadow:0 0 120px -50px rgba(34,197,94,.5)}
+.calc form{padding:clamp(22px,3vw,36px);display:grid;gap:18px;align-content:start}
+.calc label{display:grid;gap:8px;font-size:14px;font-weight:500;color:var(--ink2)}
+.calc input,.calc select{font:500 16px Inter,sans-serif;height:50px;border:1px solid var(--line2);border-radius:13px;padding:0 14px;background:rgba(255,255,255,.04);color:var(--ink);width:100%}
+.calc select option{background:#111;color:#fff}
 .calc input:focus,.calc select:focus{outline:2px solid var(--g);outline-offset:1px}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--alt);border-radius:12px;padding:4px;gap:4px}
-.seg button{font:600 14px Inter,sans-serif;height:40px;border:0;border-radius:9px;background:transparent;color:var(--mut);cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.res{background:#0a0a0a;color:#fff;padding:clamp(22px,3vw,34px);display:flex;flex-direction:column;justify-content:center}
-.res .k{color:#a1a1aa;font-size:15px}
-.res .big{font-family:"Inter Tight",sans-serif;font-size:clamp(40px,5vw,60px);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:6px 0 4px;white-space:nowrap}
-.res dl{display:grid;grid-template-columns:1fr auto;margin-top:auto;padding-top:40px;font-size:15px}
-.res dt,.res dd{padding:11px 0;border-top:1px solid #26262a}
-.res dt{color:#a1a1aa}.res dd{font-weight:650;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.res dd.g{color:#4ade80}
-.note{font-size:14px;color:var(--mut);margin-top:14px}
-/* tablas */
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th{text-align:left;font-size:14px;font-weight:650;color:var(--mut);padding:12px 14px;border-bottom:2px solid var(--ink)}
-td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink2)}
-td:first-child{color:var(--ink);font-weight:550}
-th.c,td.c{text-align:center;white-space:nowrap}
-.y{color:var(--g);font-weight:700}.n{color:var(--red);font-weight:700}.m{color:var(--mut)}
-td.cx,th.cx{background:var(--soft);color:var(--g)}
-/* laptop */
-.laptop{max-width:900px;margin:0 auto}
-.laptop .scr{background:#18181b;border-radius:16px 16px 0 0;padding:10px}
-.laptop img{display:block;width:100%;border-radius:6px;aspect-ratio:16/10}
-.laptop .base{height:16px;background:linear-gradient(#d4d4d8,#a1a1aa);border-radius:0 0 14px 14px;margin:0 -4%}
-/* planes */
+.seg{display:grid;grid-template-columns:1fr 1fr;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:13px;padding:4px;gap:4px}
+.seg button{font:600 14px Inter,sans-serif;height:42px;border:0;border-radius:10px;background:transparent;color:var(--mut);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--g);color:#03140a}
+.res{position:relative;padding:clamp(22px,3vw,36px);display:flex;flex-direction:column;background:radial-gradient(120% 80% at 100% 0%,rgba(34,197,94,.22),transparent 60%),#08090a;border-left:1px solid var(--line)}
+.res .k{color:var(--mut);font-size:15px}
+.res .big{font-family:Sora,sans-serif;font-size:clamp(44px,5.4vw,68px);font-weight:800;letter-spacing:-.045em;line-height:1.05;margin:8px 0 6px;white-space:nowrap}
+.res dl{display:grid;grid-template-columns:1fr auto;margin-top:auto;padding-top:36px;font-size:15px}
+.res dt,.res dd{padding:12px 0;border-top:1px solid var(--line)}
+.res dt{color:var(--mut)}.res dd{font-weight:600;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.res dd.g{color:var(--g2)}
+.note{font-size:14px;color:var(--mut);margin-top:18px;text-align:center}
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
-.plan{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px}
-.plan.top{border:2px solid var(--g)}
-.plan .tag{align-self:flex-start;background:var(--soft);color:var(--g);font-size:13px;font-weight:650;border-radius:999px;padding:4px 12px}
-.plan .pr{font-family:"Inter Tight",sans-serif;font-size:48px;font-weight:800;letter-spacing:-.03em;line-height:1;white-space:nowrap}
+.plan{position:relative;border:1px solid var(--line);border-radius:26px;background:var(--bg2);padding:30px;display:flex;flex-direction:column;gap:18px}
+.plan.top{border-color:rgba(74,222,128,.55);background:linear-gradient(180deg,rgba(34,197,94,.12),var(--bg2) 55%);box-shadow:0 0 90px -30px rgba(34,197,94,.55)}
+.plan .badge{position:absolute;top:-13px;left:30px;background:var(--g);color:#03140a;font-size:12.5px;font-weight:700;border-radius:999px;padding:4px 12px}
+.plan .pr{font-family:Sora,sans-serif;font-size:46px;font-weight:800;letter-spacing:-.045em;line-height:1;white-space:nowrap}
 .plan .pr small{font:500 15px Inter,sans-serif;color:var(--mut);letter-spacing:0;margin-left:6px}
 .plan .who{color:var(--mut);font-size:15px;margin-top:-8px}
-.plan ul.l{gap:10px;font-size:15px}
+ul.ok{list-style:none;display:grid;gap:11px;font-size:15px;color:var(--ink2)}
+ul.ok li{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:start}
+ul.ok li::before{content:"";width:18px;height:18px;margin-top:3px;border-radius:50%;background:rgba(34,197,94,.15) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234ade80' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/11px no-repeat}
 .plan .btn{margin-top:auto;width:100%}
-@media(max-width:900px){.plans{grid-template-columns:1fr}}
-/* faq */
-.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
-summary{font-weight:650;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq{max-width:780px;margin:0 auto;display:grid;gap:10px}
+details{border:1px solid var(--line);border-radius:18px;background:var(--bg2);padding:20px 22px}
+summary{font-weight:600;font-size:16.5px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";color:var(--mut);font-size:22px;line-height:1}
+summary::after{content:"+";color:var(--g2);font-size:24px;line-height:1;font-weight:400}
 details[open] summary::after{content:"–"}
 details p{color:var(--mut);margin-top:10px}
-.ideal{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-.ideal span{border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:15px;color:var(--ink2)}
-.final{text-align:left;display:grid;grid-template-columns:minmax(0,1.3fr) auto;gap:32px;align-items:end}
-footer{border-top:1px solid #26262a;padding-top:28px;margin-top:clamp(48px,6vw,80px);display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;color:#a1a1aa;font-size:14px}
-footer .logo{color:#fff;font-size:18px}footer .logo svg{width:24px;height:24px}
-footer a{text-decoration:none}footer a:hover{color:#fff}
+.final{position:relative;border:1px solid rgba(74,222,128,.3);border-radius:32px;overflow:hidden;padding:clamp(40px,6vw,80px) clamp(22px,5vw,64px);text-align:center;background:radial-gradient(80% 120% at 50% 0%,rgba(34,197,94,.28),transparent 60%),#07120b}
+.final .ctas{justify-content:center}
+footer{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:28px;margin-top:56px}
+footer a:hover{color:var(--ink)}
+footer .logo{color:var(--ink);font-size:18px}footer .logo svg{width:24px;height:24px}
 .sticky{display:none}
-@media(max-width:960px){
-.hero{grid-template-columns:1fr}
-.stage{height:560px;max-width:520px;width:100%;margin:0 auto}
-.feat{grid-template-columns:repeat(2,minmax(0,1fr))}
-.nums{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:980px){
+.hgrid{grid-template-columns:1fr}
+.stage{max-width:520px;width:100%;margin:0 auto;height:600px}
 nav .links{display:none}nav .btn{margin-left:auto}
+.bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+.w3,.w2,.w4{grid-column:span 1}
+.full{grid-column:1/-1}
+.plans{grid-template-columns:1fr;max-width:480px;margin:0 auto}
+.plan.top{order:-1}
 }
 @media(max-width:760px){
-.vs,.split,.calc,.faq,.final{grid-template-columns:1fr}
-.split.rev .media{order:0}
-.media .phone{width:min(46vw,230px);padding:7px;border-radius:32px}
-.media .phone img{border-radius:26px}
+.steps,.calc{grid-template-columns:1fr}
+.res{border-left:0;border-top:1px solid var(--line)}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stats div:nth-child(3){border-left:0}
+.stats div:nth-child(n+3){border-top:1px solid var(--line)}
 }
 @media(max-width:600px){
-.feat{grid-template-columns:1fr}
-.stage{height:auto;display:grid;justify-items:center;padding-bottom:12px}
-.stage .p1{position:relative;left:auto;width:min(72vw,270px)}
-.stage .p2{display:none}
-.bubble{left:auto;right:0;bottom:-6px;width:min(68vw,250px);font-size:13px}
-.nums b{font-size:40px}.nums div{grid-template-columns:1fr;gap:6px;align-items:start}
-table{font-size:13px}th,td{padding:9px 6px}
+.bento{grid-template-columns:1fr}
+.stage{height:540px}
+.phone{width:250px;border-radius:38px;padding:8px}.phone img{border-radius:31px}
+.g1{display:none}.g2{right:-4px;top:200px;padding:10px 12px}
+.glass .v{font-size:19px}
+.wa{right:auto;left:50%;translate:-50% 0;bottom:0;width:min(88vw,270px)}
 .ctas .btn{flex:1 1 100%}
-.sticky{display:flex;position:fixed;z-index:30;left:0;right:0;bottom:0;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,#0a0a0a 92%,transparent);backdrop-filter:blur(10px)}
+.stats div{padding:18px}
+.sticky{display:flex;position:fixed;z-index:30;left:0;right:0;bottom:0;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:rgba(5,5,6,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
 .sticky .btn{flex:1}
-body{padding-bottom:76px}
+body{padding-bottom:78px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bubble{animation:none!important}}
-@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
-.bubble{animation:pop .6s .5s both cubic-bezier(.2,.8,.2,1)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.glass{animation:none}}
 </style>
 </head>
 <body>
@@ -190,204 +177,138 @@ body{padding-bottom:76px}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="lg" viewBox="0 0 40 40"><path d="M30.5 11.5A13 13 0 1 0 30.5 28.5" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/><circle cx="32.5" cy="20" r="3.6" fill="#22c55e"/></symbol>
 <symbol id="wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></symbol>
+<symbol id="ck" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
 <nav><div class="in">
   <a class="logo" href="#inicio"><svg><use href="#lg"/></svg>Cobrix</a>
-  <div class="links"><a href="#funciones">Funciones</a><a href="#calculo">Cómo calcula</a><a href="#planes">Planes</a><a href="#preguntas">Preguntas</a></div>
-  <a class="btn pri cta" href="#empezar">Probar gratis</a>
+  <div class="links"><a href="#como">Cómo funciona</a><a href="#funciones">Funciones</a><a href="#calculo">Calculadora</a><a href="#planes">Planes</a></div>
+  <a class="btn pri cta" href="#">Probar gratis</a>
 </div></nav>
 
-<header class="band dark" id="inicio" style="padding-top:clamp(40px,6vw,88px)"><div class="in">
-  <div class="hero">
-    <div>
-      <h1>Tu cartera de préstamos, ordenada y bajo control.</h1>
-      <p class="lead">Clientes, cuotas, cobros, mora y empeños en un solo lugar. Con el nombre y el logo de tu negocio, desde el celular.</p>
-      <div class="ctas">
-        <a class="btn pri cta" href="#"><svg><use href="#wa"/></svg>Probalo gratis</a>
-        <a class="btn sec" href="#funciones">Ver qué incluye</a>
+<header class="band hero" id="inicio">
+  <div class="grid-bg"></div>
+  <div class="glow" style="width:520px;height:520px;right:-120px;top:40px;background:rgba(34,197,94,.22)"></div>
+  <div class="in">
+    <div class="hgrid">
+      <div>
+        <span class="tag"><i></i>Sistema para prestamistas</span>
+        <h1>Tus préstamos, <span class="grad">bajo control.</span></h1>
+        <p class="lead">Cargás el préstamo, cobrás desde el celular y el cliente recibe su comprobante por WhatsApp. Cobrix hace todas las cuentas.</p>
+        <div class="ctas">
+          <a class="btn pri cta" href="#"><svg><use href="#wa"/></svg>Probalo gratis</a>
+          <a class="btn ghost" href="#como">Cómo funciona</a>
+        </div>
+        <div class="trust">
+          <span><svg><use href="#ck"/></svg>Sin instalar nada</span>
+          <span><svg><use href="#ck"/></svg>Con tu marca</span>
+          <span><svg><use href="#ck"/></svg>Datos seguros en la nube</span>
+        </div>
       </div>
-      <div class="chips"><span>Desde el celular</span><span>Con tu marca</span><span>Sin instalar nada</span></div>
+      <div class="stage" aria-label="Cobrix en el celular">
+        <div class="phone"><img src="img/m-panel.webp" alt="Panel de Cobrix con capital disponible, mora y ganancia del mes"></div>
+        <div class="glass g1"><div class="k">Capital disponible</div><div class="v">$ 1.461.083</div><div class="s">▲ Ganancia del mes $ 117.750</div></div>
+        <div class="glass g2"><div class="k">En mora · 2 clientes</div><div class="v">$ 103.000</div><div class="k">Recargo calculado solo</div></div>
+        <div class="glass wa"><b><svg><use href="#wa"/></svg>Comprobante enviado</b>Pago de cuota: $ 5.000 · Cuotas 11 de 24<br>Saldo: $ 65.000 · Próxima: martes 1 dic<small>20:14 ✓✓</small></div>
+      </div>
     </div>
-    <div class="stage" aria-label="Cobrix en el celular">
-      <div class="phone p2"><img src="img/m-recibo.webp" alt="Pago registrado con botón para enviar comprobante por WhatsApp"></div>
-      <div class="phone p1"><img src="img/m-panel.webp" alt="Panel de Cobrix con capital disponible, en la calle, mora y ganancia del mes"></div>
-      <div class="bubble"><b>Créditos Andes · Comprobante</b>Pago de cuota: $ 5.000<br>Cuotas pagadas: 11 de 24<br>Saldo pendiente: $ 65.000<br>Próxima cuota: martes 1 dic<small>20:14 ✓✓</small></div>
+    <div class="stats">
+      <div><b><em>3</em> tipos</b><span>de préstamo: diario, semanal y mensual</span></div>
+      <div><b><em>1</em> toque</b><span>para mandar el comprobante por WhatsApp</span></div>
+      <div><b><em>0</em> cuentas</b><span>a mano: cuotas, interés y mora salen solos</span></div>
+      <div><b><em>24</em> hs</b><span>desde el celular o la compu, sin instalar nada</span></div>
     </div>
   </div>
-  <div class="nums">
-    <div><b>3</b><span>formas de prestar: diario, semanal y mensual</span></div>
-    <div><b>2</b><span>formas de cobrar interés, más recargo por mora</span></div>
-    <div><b>1</b><span>toque para mandar el comprobante por WhatsApp</span></div>
-    <div><b>0</b><span>programas para instalar</span></div>
-  </div>
-</div></header>
+</header>
 
-<section class="band"><div class="in">
-  <div class="head"><h2>Prestar es fácil. Llevar las cuentas, no.</h2><p class="lead">La mayoría de los prestamistas sigue con cuadernos, planillas y mensajes sueltos. Y cada error cuesta plata.</p></div>
-  <div class="vs">
-    <div class="box"><h3>Sin un sistema</h3><ul class="l x">
-      <li>No sabés al instante cuánta plata tenés en la calle.</li>
-      <li>Se pasan cuotas sin cobrar y nadie se da cuenta a tiempo.</li>
-      <li>Calcular intereses y recargos a mano lleva a errores.</li>
-      <li>El cuaderno se pierde, se moja o queda en otra casa.</li>
-      <li>El cliente no recibe comprobante y después discute lo que pagó.</li>
-    </ul></div>
-    <div class="box good"><h3>Con Cobrix</h3><ul class="l">
-      <li>Abrís el celular y ves capital disponible, en la calle y por cobrar.</li>
-      <li>Sabés quién está en mora, cuánto debe y hace cuántos días.</li>
-      <li>El sistema calcula solo cuotas, fechas, intereses y recargos.</li>
-      <li>Todo queda guardado en la nube, seguro y con respaldo.</li>
-      <li>Cada cobro sale con su comprobante por WhatsApp, con un toque.</li>
-    </ul></div>
+<section class="band" id="como"><div class="in">
+  <div class="head"><h2>Así de simple.</h2><p class="lead">Tres pasos. Sin cuaderno, sin Excel, sin errores.</p></div>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3>Cargás el préstamo</h3><p>Cliente, monto, interés y cuotas. Cobrix arma solo el plan de pagos con sus fechas.</p></div>
+    <div class="step"><div class="n">2</div><h3>Cobrás y mandás el comprobante</h3><p>Registrás el pago y con un toque le llega al cliente por WhatsApp, con su saldo.</p></div>
+    <div class="step"><div class="n">3</div><h3>Controlás todo</h3><p>Ves al instante cuánta plata tenés, cuánto te deben y quién está atrasado.</p></div>
   </div>
 </div></section>
 
-<section class="band alt" id="funciones"><div class="in">
-  <div class="head"><h2>Todo lo que necesita un prestamista, en una sola app.</h2></div>
-  <div class="feat" id="feat"></div>
-</div></section>
-
-<section class="band"><div class="in split">
-  <div>
-    <h2>Tu negocio entero, en la primera pantalla.</h2>
-    <p class="lead">Apenas entrás, Cobrix te muestra los números que importan. Se actualizan solos con cada préstamo y cada cobro.</p>
-    <div class="steps">
-      <div class="st"><i>1</i><div><h3>Capital disponible</h3><p>Lo que ingresaste, más lo cobrado, menos lo prestado.</p></div></div>
-      <div class="st"><i>2</i><div><h3>En la calle y por cobrar</h3><p>Lo que falta recuperar, sin y con intereses.</p></div></div>
-      <div class="st"><i>3</i><div><h3>En mora</h3><p>Cuánto está vencido y cuántos clientes están atrasados.</p></div></div>
-      <div class="st"><i>4</i><div><h3>Hoy y ganancia del mes</h3><p>Lo que vence hoy, lo que ya entró y lo que realmente ganaste.</p></div></div>
-    </div>
+<section class="band" id="funciones" style="padding-top:0"><div class="in">
+  <div class="head"><h2>Todo tu negocio,<br>en una app.</h2></div>
+  <div class="bento">
+    <div class="tile w3"><h3>Panel en tiempo real</h3><p>Capital, plata en la calle, mora y ganancia del mes, apenas entrás.</p><div class="shot"><img src="img/m-panel.webp" alt="Panel de control"></div></div>
+    <div class="tile w3"><h3>Comprobante por WhatsApp</h3><p>Sale escrito con monto, saldo y próxima cuota. Desde tu propio WhatsApp, sin costo extra.</p><div class="shot"><img src="img/m-recibo.webp" alt="Pago registrado con botón de WhatsApp"></div></div>
+    <div class="tile w2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></svg></div><h3>Mora bajo control</h3><p>Cuotas vencidas, días de atraso y recargo diario automático.</p></div>
+    <div class="tile w2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 13.5a7 7 0 0 1 4 6.5"/></svg></div><h3>Cobradores</h3><p>Cada uno con su usuario. Cobran, pero no borran pagos ni tocan el capital.</p></div>
+    <div class="tile w2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></div><h3>Empeños</h3><p>Cada garantía con foto y valor: en guarda, devuelta o vendida.</p></div>
+    <div class="tile w2"><h3>Interés a tu manera</h3><p>Un % total o un % por día, semana o mes.</p><div class="chips"><span>Diario</span><span>Semanal</span><span>Mensual</span><span>Sin domingos</span></div></div>
+    <div class="tile w2"><h3>Con tu marca</h3><p>Tu nombre, tu logo y tu color en el sistema y en cada comprobante.</p><div class="sw"><i style="background:#166534"></i><i style="background:#1e3a8a"></i><i style="background:#7f1d1d"></i><i style="background:#27272a"></i><i style="background:#9a3412"></i></div></div>
+    <div class="tile w2"><h3>Seguro y en la nube</h3><p>Contraseñas cifradas y datos separados por prestamista. Si perdés el celular, tus datos siguen ahí.</p></div>
+    <div class="tile w4 full"><h3>También en la computadora</h3><p>La misma cuenta en pantalla grande, para trabajar desde la oficina.</p><div class="shot wide"><img src="img/d-panel.webp" alt="Cobrix en la computadora"></div></div>
+    <div class="tile w2"><h3>Clientes</h3><p>Ficha con DNI, teléfono y foto. Ves al instante quién está al día y quién no.</p><div class="shot"><img src="img/m-clientes.webp" alt="Lista de clientes"></div></div>
   </div>
-  <div class="media"><div class="phone"><img src="img/m-panel.webp" alt="Panel de Cobrix"></div></div>
 </div></section>
 
-<section class="band alt" id="calculo"><div class="in">
-  <div class="head"><h2>Cargás tres datos. El sistema hace el resto.</h2><p class="lead">Probalo acá: así calcula Cobrix cada préstamo antes de guardarlo.</p></div>
+<section class="band" id="calculo" style="padding-top:0"><div class="in">
+  <div class="head"><h2>Probalo ahora.</h2><p class="lead">Así calcula Cobrix un préstamo. Cambiá los números.</p></div>
   <div class="calc">
     <form id="cf" onsubmit="return false">
       <label for="monto">Monto prestado ($)<input id="monto" inputmode="numeric" value="100.000"></label>
-      <div><div class="seg" role="group" aria-label="Tipo de interés"><button type="button" id="tTot" aria-pressed="true">% total</button><button type="button" id="tPer" aria-pressed="false">% por período</button></div></div>
+      <div class="seg" role="group" aria-label="Tipo de interés"><button type="button" id="tTot" aria-pressed="true">% total</button><button type="button" id="tPer" aria-pressed="false">% por período</button></div>
       <div class="row2">
         <label for="int">Interés (%)<input id="int" inputmode="decimal" value="20"></label>
         <label for="cuo">Cuotas<input id="cuo" inputmode="numeric" value="24"></label>
       </div>
-      <label for="frec">Frecuencia<select id="frec"><option value="d">Diarias</option><option value="s">Semanales</option><option value="m">Mensuales</option></select></label>
-      <label for="mora">Recargo por mora (% por día de atraso)<input id="mora" inputmode="decimal" value="1"></label>
+      <div class="row2">
+        <label for="frec">Frecuencia<select id="frec"><option value="d">Diarias</option><option value="s">Semanales</option><option value="m">Mensuales</option></select></label>
+        <label for="mora">Mora (% por día)<input id="mora" inputmode="decimal" value="1"></label>
+      </div>
     </form>
     <div class="res" aria-live="polite">
-      <span class="k" id="rk">Valor de cada cuota</span>
+      <span class="k">Cada cuota</span>
       <div class="big" id="rc">$ 5.000</div>
       <span class="k" id="rf">24 cuotas diarias</span>
       <dl>
         <dt>Total a devolver</dt><dd id="rt">$ 120.000</dd>
-        <dt>Ganancia</dt><dd class="g" id="rg">$ 20.000</dd>
+        <dt>Tu ganancia</dt><dd class="g" id="rg">$ 20.000</dd>
         <dt>Si una cuota se atrasa 3 días</dt><dd id="rm">+ $ 150</dd>
       </dl>
     </div>
   </div>
-  <p class="note">Cada prestamista define su interés y su recargo por defecto, y los puede cambiar en cada préstamo.</p>
 </div></section>
 
-<section class="band" id="whatsapp"><div class="in split rev">
-  <div>
-    <h2>Cobrás, y el cliente recibe su comprobante al instante.</h2>
-    <p class="lead">Se puede cobrar una cuota, todo lo vencido o un monto parcial. El sistema lo aplica a las cuotas más viejas primero.</p>
-    <div class="steps">
-      <div class="st"><i>1</i><div><h3>Registrás el pago</h3><p>Monto, efectivo o transferencia, y recargo si corresponde.</p></div></div>
-      <div class="st"><i>2</i><div><h3>Tocás “Enviar”</h3><p>Se abre tu WhatsApp con el mensaje ya escrito.</p></div></div>
-      <div class="st"><i>3</i><div><h3>El cliente lo recibe</h3><p>Con el nombre de tu negocio, su saldo y su próxima cuota. Sin pagar servicios aparte.</p></div></div>
-    </div>
-  </div>
-  <div class="media"><div class="phone"><img src="img/m-pago.webp" alt="Pantalla para registrar un pago"></div><div class="phone"><img src="img/m-recibo.webp" alt="Pago registrado y botón de WhatsApp"></div></div>
-</div></section>
-
-<section class="band alt"><div class="in">
-  <div class="head"><h2>Sabés quién te debe, cuánto y desde cuándo.</h2><p class="lead">Cada cliente tiene su ficha, sus préstamos y lo que dejó en garantía. Cada préstamo muestra su estado con un color claro.</p></div>
-  <div class="media" style="flex-wrap:wrap" id="trio"></div>
-</div></section>
-
-<section class="band"><div class="in split">
-  <div>
-    <h2>Tus cobradores trabajan. Vos mantenés el control.</h2>
-    <p class="lead">Cada persona entra con su usuario y contraseña. Queda registrado quién hizo cada cobro, y si alguien deja de trabajar le desactivás el acceso al instante.</p>
-  </div>
-  <div class="scroll"><table>
-    <thead><tr><th>Qué puede hacer</th><th class="c">Dueño</th><th class="c">Cobrador</th></tr></thead>
-    <tbody id="perm"></tbody>
-  </table></div>
-</div></section>
-
-<section class="band dark"><div class="in split rev">
-  <div>
-    <h2>Tus clientes ven tu negocio, no el nuestro.</h2>
-    <ul class="l" style="margin-top:28px">
-      <li>Tu nombre y tu logo en la pantalla de ingreso y en cada comprobante.</li>
-      <li>Tu color de marca, entre opciones sobrias y profesionales.</li>
-      <li>Datos 100% separados: cada prestamista ve solo su información.</li>
-      <li>Contraseñas cifradas y bloqueo ante intentos de acceso indebidos.</li>
-      <li>En la nube de Cloudflare. Si perdés el celular, tus datos siguen ahí.</li>
-    </ul>
-  </div>
-  <div class="media"><div class="phone"><img src="img/m-login.webp" alt="Pantalla de ingreso con la marca del prestamista"></div><div class="phone"><img src="img/m-marca.webp" alt="Ajustes de marca: logo y color"></div></div>
-</div></section>
-
-<section class="band"><div class="in">
-  <div class="head"><h2>También desde la computadora.</h2><p class="lead">La misma cuenta, en pantalla grande, para trabajar desde la oficina.</p></div>
-  <div class="laptop"><div class="scr"><img src="img/d-panel.webp" alt="Cobrix en la computadora"></div><div class="base"></div></div>
-</div></section>
-
-<section class="band alt"><div class="in">
-  <div class="head"><h2>Cuaderno, Excel o Cobrix.</h2></div>
-  <div class="scroll"><table>
-    <thead><tr><th></th><th class="c">Cuaderno</th><th class="c">Excel</th><th class="c cx">Cobrix</th></tr></thead>
-    <tbody id="cmp"></tbody>
-  </table></div>
-</div></section>
-
-<section class="band" id="planes"><div class="in">
-  <div class="head"><h2>Un solo pago. El sistema es tuyo.</h2><p class="lead">Pagás una vez y empezás a usarlo. El primer año de servidor, soporte y mejoras ya está incluido.</p></div>
+<section class="band" id="planes" style="padding-top:0"><div class="in">
+  <div class="head"><h2>Un solo pago.<br>El sistema es tuyo.</h2><p class="lead">El primer año de servidor, soporte y mejoras ya está incluido.</p></div>
   <div class="plans">
-    <div class="plan"><h3>Básico</h3><div class="pr">USD 100<small>pago único</small></div><p class="who">Para el prestamista que trabaja solo.</p>
-      <ul class="l"><li>1 usuario</li><li>Hasta 50 clientes</li><li>Comprobantes por WhatsApp</li><li>Tu nombre, logo y color</li></ul>
-      <a class="btn sec cta" href="#" data-plan="Básico">Consultar</a></div>
-    <div class="plan top"><span class="tag">Recomendado</span><h3>Pro</h3><div class="pr">USD 250<small>pago único</small></div><p class="who">Para el que ya tiene cobradores en la calle.</p>
-      <ul class="l"><li>Vos más hasta 3 cobradores</li><li>Hasta 300 clientes</li><li>Todo lo del plan Básico</li><li>Control de quién cobró cada pago</li></ul>
+    <div class="plan"><h3>Básico</h3><div class="pr">USD 100<small>pago único</small></div><p class="who">Para el que trabaja solo.</p>
+      <ul class="ok"><li>1 usuario</li><li>Hasta 50 clientes</li><li>Comprobantes por WhatsApp</li><li>Tu nombre, logo y color</li></ul>
+      <a class="btn ghost cta" href="#" data-plan="Básico">Consultar</a></div>
+    <div class="plan top"><span class="badge">Recomendado</span><h3>Pro</h3><div class="pr">USD 250<small>pago único</small></div><p class="who">Para el que tiene cobradores.</p>
+      <ul class="ok"><li>Vos más hasta 3 cobradores</li><li>Hasta 300 clientes</li><li>Todo lo del plan Básico</li><li>Registro de quién cobró cada pago</li></ul>
       <a class="btn pri cta" href="#" data-plan="Pro"><svg><use href="#wa"/></svg>Consultar</a></div>
     <div class="plan"><h3>Financiera</h3><div class="pr">USD 550<small>pago único</small></div><p class="who">Para financieras y casas de crédito.</p>
-      <ul class="l"><li>Usuarios sin límite</li><li>Clientes sin límite</li><li>Todo lo del plan Pro</li><li>Ideal para equipos grandes</li></ul>
-      <a class="btn sec cta" href="#" data-plan="Financiera">Consultar</a></div>
+      <ul class="ok"><li>Usuarios sin límite</li><li>Clientes sin límite</li><li>Todo lo del plan Pro</li><li>Ideal para equipos grandes</li></ul>
+      <a class="btn ghost cta" href="#" data-plan="Financiera">Consultar</a></div>
   </div>
-  <p class="note">Primer año incluido. Desde el segundo año, un mantenimiento anual para servidor y soporte. Todos los planes se pueden probar gratis antes de pagar.</p>
+  <p class="note">Desde el segundo año, un mantenimiento anual para servidor y soporte. Todos los planes se prueban gratis antes de pagar.</p>
 </div></section>
 
-<section class="band alt" id="preguntas"><div class="in">
+<section class="band" id="preguntas" style="padding-top:0"><div class="in">
   <div class="head"><h2>Preguntas frecuentes</h2></div>
   <div class="faq" id="faq"></div>
 </div></section>
 
-<section class="band dark" id="empezar"><div class="in">
-  <div class="split" style="align-items:start">
-    <div>
-      <h2>En funcionamiento el mismo día.</h2>
-      <p class="lead">Te creamos una cuenta de prueba con tu nombre y datos de ejemplo para que la uses vos mismo, sin compromiso.</p>
-      <div class="ideal"><span>Prestamistas independientes</span><span>Financieras y casas de crédito</span><span>Casas de empeño</span><span>Equipos con cobradores</span></div>
+<section class="band" style="padding-top:0"><div class="in">
+  <div class="final">
+    <div class="grid-bg" style="mask-image:radial-gradient(ellipse 60% 70% at 50% 0%,#000,transparent 70%);-webkit-mask-image:radial-gradient(ellipse 60% 70% at 50% 0%,#000,transparent 70%)"></div>
+    <div style="position:relative">
+      <h2>Empezá hoy.<br><span class="grad">Probalo gratis.</span></h2>
+      <p class="lead" style="margin-inline:auto">Te creamos una cuenta con el nombre de tu negocio para que lo pruebes vos mismo, sin compromiso.</p>
+      <div class="ctas"><a class="btn pri cta" href="#"><svg><use href="#wa"/></svg>Pedir mi prueba gratis</a></div>
     </div>
-    <div class="steps" style="margin-top:0">
-      <div class="st"><i style="background:#fff;color:#0a0a0a">1</i><div><h3>Te creamos tu cuenta</h3><p>Con el nombre de tu negocio, tu logo y tu usuario.</p></div></div>
-      <div class="st"><i style="background:#fff;color:#0a0a0a">2</i><div><h3>Cargás tu capital y tus clientes</h3><p>Empezás con tus préstamos actuales. Cuotas y fechas se arman solas.</p></div></div>
-      <div class="st"><i style="background:#fff;color:#0a0a0a">3</i><div><h3>Cobrás desde el celular</h3><p>Registrás cada cobro, mandás el comprobante y ves la mora al instante.</p></div></div>
-    </div>
-  </div>
-  <div class="final" style="margin-top:clamp(40px,5vw,64px)">
-    <div><h2 style="max-width:none">Probalo gratis antes de decidir.</h2><p class="lead">Incluye acceso desde celular y computadora, tu marca, usuarios para cobradores y todas las mejoras que vayan saliendo.</p></div>
-    <div class="ctas" style="margin-top:0"><a class="btn pri cta" id="ctaMain" href="#"><svg><use href="#wa"/></svg>Pedir mi prueba gratis</a></div>
   </div>
   <footer>
     <a class="logo" href="#inicio"><svg><use href="#lg"/></svg>Cobrix</a>
     <span>Sistema para prestamistas</span>
-    <a href="https://instagram.com/cobrix.tuc">Instagram @cobrix.tuc</a>
     <a class="cta" href="#">WhatsApp 3865 379279</a>
+    <a href="https://instagram.com/cobrix.tuc">Instagram @cobrix.tuc</a>
     <span style="margin-left:auto">© 2026 Cobrix</span>
   </footer>
 </div></section>
@@ -396,62 +317,34 @@ body{padding-bottom:76px}
 
 <script>
 {
-// Contacto: cuando haya número de WhatsApp de ventas, ponerlo acá (solo números, con código de país). Ej: '5493815551234'
+// WhatsApp de ventas (solo números, con código de país)
 const WHATSAPP = '5493865379279';
-const MSG = 'Hola! Vi la web de Cobrix y quiero probar el sistema gratis.';
-const link = WHATSAPP ? 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(MSG) : 'https://ig.me/m/cobrix.tuc';
-document.querySelectorAll('a.cta').forEach(a => { if (a.getAttribute('href') === '#empezar') return; const pl = a.dataset.plan; a.href = (pl && WHATSAPP) ? 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola! Vi la web de Cobrix y quiero consultar por el plan ' + pl + '.') : link; });
+const wa = t => 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(t);
+document.querySelectorAll('a.cta').forEach(a => {
+  const pl = a.dataset.plan;
+  a.href = wa(pl ? 'Hola! Vi la web de Cobrix y quiero consultar por el plan ' + pl + '.' : 'Hola! Vi la web de Cobrix y quiero probar el sistema gratis.');
+});
 
-const I = {
-  panel:'<path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/>',
-  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
-  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-  pct:'<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
-  alert:'<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/>',
-  cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',
-  msg:'<path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/>',
-  box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
-  team:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 13.5a7 7 0 0 1 4 6.5"/>'
-};
-const F = [
-  ['panel','Panel de control','Capital disponible, en la calle, por cobrar, cobrado hoy y ganancia del mes.'],
-  ['user','Ficha de clientes','Nombre, DNI, teléfono, dirección, foto y notas. Llamada o WhatsApp con un toque.'],
-  ['cal','Préstamos flexibles','Diarios, semanales o mensuales, con opción de no cobrar los domingos.'],
-  ['pct','Interés a tu manera','Un % total o un % por día, semana o mes. Cada prestamista elige el suyo.'],
-  ['alert','Control de mora','Cuotas vencidas, días de atraso y recargo diario calculado solo.'],
-  ['cash','Registro de cobros','Pagos totales o parciales, en efectivo o transferencia, con historial.'],
-  ['msg','Comprobante por WhatsApp','Sale escrito con monto, saldo y próxima cuota. Solo tocás enviar.'],
-  ['box','Empeños','Cada garantía con foto y valor: en guarda, devuelta o vendida.'],
-  ['team','Usuarios y cobradores','Cobran con su propio acceso, sin poder borrar pagos ni tocar el capital.']
+const Q = [
+  ['¿Tengo que instalar algo?','No. Entrás desde el navegador del celular o la compu. Si querés, lo agregás a la pantalla de inicio como una app.'],
+  ['¿Funciona en cualquier celular?','Sí, en Android y iPhone, y en cualquier computadora con internet.'],
+  ['¿Otro prestamista puede ver mis datos?','No. Cada cuenta está separada y solo entra quien tiene usuario y contraseña.'],
+  ['¿Puedo cargar los préstamos que ya tengo?','Sí. Cargás cada préstamo con su fecha de inicio y los pagos que ya te hicieron.'],
+  ['¿Hay que pagar WhatsApp aparte?','No. El comprobante se manda desde tu propio WhatsApp, con un toque.']
 ];
-document.getElementById('feat').innerHTML = F.map(([i,t,p]) => `<div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[i]}</svg></div><h3>${t}</h3><p>${p}</p></div>`).join('');
-
-const T = [['m-clientes','Clientes','Buscás por nombre, DNI o teléfono y ves cuánto debe cada uno.'],['m-prestamo','Detalle del préstamo','Saldo, cuotas pagas y vencidas, días de atraso y recargo.'],['m-empenos','Empeños','Moto, celular, joyas: con foto, valor y a qué préstamo corresponden.']];
-document.getElementById('trio').innerHTML = T.map(([s,t,p]) => `<figure style="display:grid;justify-items:center;gap:16px;flex:1 1 220px;max-width:300px"><div class="phone" style="width:100%;max-width:250px"><img src="img/${s}.webp" alt="${t}"></div><figcaption style="text-align:center"><h3>${t}</h3><p style="color:var(--mut);font-size:15px;margin-top:4px">${p}</p></figcaption></figure>`).join('');
-
-const P = [['Ver panel, clientes y préstamos',1,1],['Cargar clientes y préstamos',1,1],['Registrar cobros y comprobantes',1,1],['Registrar empeños',1,1],['Borrar pagos o préstamos',1,0],['Ingresar o retirar capital',1,0],['Cambiar logo, colores e intereses',1,0],['Crear o desactivar usuarios',1,0]];
-const yn = v => v ? '<span class="y">Sí</span>' : '<span class="n">No</span>';
-document.getElementById('perm').innerHTML = P.map(([t,a,b]) => `<tr><td>${t}</td><td class="c">${yn(a)}</td><td class="c">${yn(b)}</td></tr>`).join('');
-
-const C = [['Cómodo desde el celular','m:Más o menos','n:No'],['Calcula cuotas y fechas solo','n:No','m:Con fórmulas'],['Avisa quién está en mora','n:No','m:A mano'],['Recargo por mora automático','n:No','m:A mano'],['Comprobante por WhatsApp','n:No','n:No'],['Varios cobradores a la vez','n:No','m:Difícil'],['Respaldo si se pierde','n:No','m:Depende']];
-const cell = s => { const [k,v] = s.split(':'); return `<td class="c ${k}">${v}</td>`; };
-document.getElementById('cmp').innerHTML = C.map(([t,a,b]) => `<tr><td>${t}</td>${cell(a)}${cell(b)}<td class="c cx y">Sí</td></tr>`).join('');
-
-const Q = [['¿Tengo que instalar algo?','No. Se entra desde el navegador del celular o la compu. Si querés, se agrega a la pantalla de inicio como una app.'],['¿Funciona en cualquier celular?','Sí, en Android y iPhone, y en cualquier computadora con internet.'],['¿Otro prestamista puede ver mis datos?','No. Cada cuenta está separada y solo entra quien tiene usuario y contraseña.'],['¿Puedo cargar los préstamos que ya tengo?','Sí. Cargás cada préstamo con su fecha de inicio y los pagos que ya te hicieron.'],['¿Hay que pagar WhatsApp aparte?','No. El comprobante se manda desde tu propio WhatsApp, con un toque.'],['¿Y si cobro interés por día?','Se puede. Elegís un % total o un % por día, semana o mes, y un recargo por mora si querés.']];
 document.getElementById('faq').innerHTML = Q.map(([q,a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 
-// Calculadora
 let tipo = 'tot';
 const $ = id => document.getElementById(id);
 const num = s => parseFloat(String(s).replace(/\./g,'').replace(',', '.')) || 0;
 const fmt = n => '$ ' + Math.round(n).toLocaleString('es-AR');
-const per = {d:['diarias','día','por día'],s:['semanales','semana','por semana'],m:['mensuales','mes','por mes']};
+const per = {d:['diarias','por día'],s:['semanales','por semana'],m:['mensuales','por mes']};
 function calc(){
   const M = num($('monto').value), i = num($('int').value), n = Math.max(1, Math.round(num($('cuo').value))), f = $('frec').value, mo = num($('mora').value);
   const pct = tipo === 'tot' ? i : i * n;
   const total = M * (1 + pct/100), cuota = total / n;
   $('rc').textContent = fmt(cuota);
-  $('rf').textContent = `${n} cuotas ${per[f][0]}` + (tipo === 'per' ? ` · ${i}% ${per[f][2]} = ${+pct.toFixed(2)}% en total` : '');
+  $('rf').textContent = `${n} cuotas ${per[f][0]}` + (tipo === 'per' ? ` · ${i}% ${per[f][1]} = ${+pct.toFixed(2)}% total` : '');
   $('rt').textContent = fmt(total);
   $('rg').textContent = fmt(total - M);
   $('rm').textContent = '+ ' + fmt(cuota * mo/100 * 3);
