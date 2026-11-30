@@ -4,6 +4,7 @@ import { HttpError, json, readJson, money, text, requiredText, image, isoDate, t
 import { login, logout, logoutAllOf, currentUser, sessionCookie, hashPassword, validatePassword, validateUsername } from './auth.js';
 import { buildPlan, reallocate, loanSummarySQL, decorateLoan } from './loans.js';
 import { seedDemo } from './demo.js';
+import { ensureSchema } from './migrate.js';
 
 const routes = [];
 const route = (method, pattern, handler, opts = {}) => {
@@ -17,6 +18,7 @@ export default {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     try {
+      await ensureSchema(env.DB);
       for (const r of routes) {
         if (r.method !== request.method) continue;
         const m = url.pathname.match(r.re);

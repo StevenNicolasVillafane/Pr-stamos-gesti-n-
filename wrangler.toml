@@ -11,6 +11,4 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "prestamos-db"
-# Este ID se completa al crear la base de datos en Cloudflare (ver README).
-database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"

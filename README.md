@@ -49,8 +49,12 @@ Abrí http://localhost:8787, creá tu usuario administrador con la clave de inst
 
 ## Publicarlo en Cloudflare (una sola vez)
 
-1. `npx wrangler d1 create prestamos-db` y copiar el `database_id` que muestra en `wrangler.toml`.
-2. `npm run db:remote` para crear las tablas.
-3. `npx wrangler secret put SETUP_KEY` y escribir una clave secreta.
-4. `npm run deploy`.
-5. Entrar a la dirección que te da Cloudflare: la primera vez te pide la clave de instalación para crear tu usuario administrador.
+1. En Cloudflare: **Workers & Pages → Create → Import a repository** y elegir este repositorio.
+   - Nombre: `gestion-prestamos`. Comando de deploy: `npx wrangler deploy`.
+   - La base de datos `prestamos-db` se crea sola en el primer deploy, y las tablas se arman solas la primera vez que se usa.
+2. En el Worker: **Settings → Variables and Secrets → Add** → tipo *Secret*, nombre `SETUP_KEY`, y una clave secreta.
+3. Entrar a la dirección `https://gestion-prestamos.<tu-cuenta>.workers.dev`. La primera vez te pide la clave de instalación para crear tu usuario administrador.
+
+Desde ahí, cada cambio que se une a la rama `main` se publica solo.
+
+**Por terminal** (alternativa): `npx wrangler login`, `npx wrangler deploy` y `npx wrangler secret put SETUP_KEY`.
